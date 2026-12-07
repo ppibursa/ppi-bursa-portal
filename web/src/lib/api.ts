@@ -112,7 +112,7 @@ export function errorText(code: string, lang: "id" | "en"): string {
     missing_fields: ["Masih ada kolom wajib yang kosong.", "Some required fields are empty."],
     identifier_required: ["Isi nomor paspor atau nomor TC Kimlik.", "Enter a passport or TC Kimlik number."],
     certificate_required: ["Unggah surat keterangan mahasiswa dulu.", "Upload your student certificate first."],
-    proof_required: ["Unggah bukti transfer iuran dulu.", "Upload your contribution transfer proof first."],
+    proof_required: ["Unggah bukti transfer Pembayaran Kas dulu.", "Upload your contribution transfer proof first."],
     invalid_type: ["Berkas harus PDF, JPG, atau PNG.", "The file must be a PDF, JPG or PNG."],
     too_large: ["Berkas terlalu besar (maksimal 2 MB).", "The file is too large (2 MB max)."],
     upload_failed: ["Unggahan gagal. Periksa koneksi lalu coba lagi.", "Upload failed. Check your connection and try again."],

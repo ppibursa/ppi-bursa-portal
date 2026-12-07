@@ -42,9 +42,9 @@ export default function Pay() {
   if (status === "verified" || status === "pending") {
     return (
       <MemberShell line="m" station={3} period={me.period} actions={<button className="btn" onClick={() => nav("/m/selesai")}>{tr("Lanjut ke ringkasan", "Continue to summary")}<Icon name="arrowR" /></button>}>
-        <h1>{tr(`Iuran ${me.period}`, `${me.period} contribution`)}</h1>
+        <h1>{tr(`Pembayaran Kas ${me.period}`, `${me.period} contribution`)}</h1>
         <div className={"terminus gap-l" + (status === "pending" ? " warn" : "")}><span className="ring"><Icon name={status === "verified" ? "check" : "clock"} /></span><div>
-          <b>{status === "verified" ? tr("Iuran Anda sudah terverifikasi", "Your contribution is verified") : tr("Pembayaran sedang diperiksa bendahara", "The treasurer is checking your payment")}</b></div></div>
+          <b>{status === "verified" ? tr("Pembayaran Kas Anda sudah terverifikasi", "Your contribution is verified") : tr("Pembayaran sedang diperiksa bendahara", "The treasurer is checking your payment")}</b></div></div>
         <NextStep>{status === "verified" ? tr("Tidak ada yang perlu dibayar lagi untuk periode ini.", "Nothing more to pay this period.") : tr("Anda akan melihat status Terverifikasi di sini setelah bendahara mencocokkan transfer Anda, biasanya dalam 3 hari kerja.", "You'll see Verified here once the treasurer matches your transfer, usually within 3 working days.")}</NextStep>
       </MemberShell>
     );
@@ -59,9 +59,9 @@ export default function Pay() {
           {ready ? <><Icon name="send" />{tr("Kirim pembayaran", "Submit payment")}</> : tr("Unggah bukti transfer dulu", "Upload the transfer proof first")}
         </button>
       </>}>
-      <h1>{tr(`Iuran Kas PPI Bursa ${me.period}`, `PPI Bursa ${me.period} contribution`)}</h1>
+      <h1>{tr(`Pembayaran Kas Tahunan PPI Bursa ${me.period}`, `PPI Bursa ${me.period} contribution`)}</h1>
       <p className="lede">{baseIdr(me.methods) != null
-        ? tr(`Iuran kas per orang sebesar ${fmtMoney(baseIdr(me.methods))} dan bisa dibayarkan dalam bentuk lira, disesuaikan dengan kurs Xe. Transfer ke salah satu rekening di bawah, lalu unggah buktinya.`, `The contribution is ${fmtMoney(baseIdr(me.methods))} per person and can be paid in lira at the Xe rate. Transfer to one of the accounts below, then upload the proof.`)
+        ? tr(`Pembayaran Kas per orang sebesar ${fmtMoney(baseIdr(me.methods))} dan bisa dibayarkan dalam bentuk lira, disesuaikan dengan kurs Xe. Transfer ke salah satu rekening di bawah, lalu unggah buktinya.`, `The contribution is ${fmtMoney(baseIdr(me.methods))} per person and can be paid in lira at the Xe rate. Transfer to one of the accounts below, then upload the proof.`)
         : tr("Transfer ke rekening di bawah, lalu unggah buktinya.", "Transfer to the account below, then upload the proof.")}</p>
       {status === "rejected" && <div className="notice bad gap"><Icon name="alert" /><span><b>{tr("Pembayaran sebelumnya ditolak.", "Your previous payment was rejected.")}</b> {me.payment?.note}</span></div>}
       {me.methods.length > 1 && (

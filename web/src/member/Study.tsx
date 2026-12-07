@@ -58,7 +58,7 @@ export default function Study() {
       <h1>{tr("Status studi Anda", "Your study status")}</h1>
       <p className="lede">{tr("Pilih yang sesuai untuk tahun ini.", "Choose what applies this year.")}</p>
       <div className="choices gap-l">
-        {opt("still", tr("Masih kuliah di Bursa", "Still studying in Bursa"), tr("Lanjut ke surat keterangan mahasiswa dan iuran.", "Continue to the student certificate and contribution."))}
+        {opt("still", tr("Masih kuliah di Bursa", "Still studying in Bursa"), tr("Lanjut ke surat keterangan mahasiswa dan Pembayaran Kas.", "Continue to the student certificate and contribution."))}
         {opt("grad", tr("Sudah lulus", "Graduated"), tr("Anda pindah ke daftar alumni PPI Bursa.", "You move to the PPI Bursa alumni list."))}
         {opt("left", tr("Pindah kota atau keluar dari Bursa", "Moved city or left Bursa"), tr("Anda pindah ke daftar anggota yang pindah.", "You move to the moved-away list."))}
       </div>
@@ -104,8 +104,8 @@ export default function Study() {
       {err && <div className="notice bad gap" role="alert"><Icon name="alert" /><span>{err}</span></div>}
       <NextStep>
         {status === "still"
-          ? tr("Setelah ini Anda melihat rekening tujuan iuran dan mengunggah bukti transfer.", "Next you'll see the bank accounts and upload your transfer proof.")
-          : tr("Status Anda langsung berubah dan pengurus diberi tahu. Iuran untuk alumni dan anggota yang pindah diputuskan pengurus, jadi langkah pembayaran dilewati.", "Your status changes straight away and the board is notified. The board decides on contributions for alumni and members who moved, so the payment step is skipped.")}
+          ? tr("Setelah ini Anda melihat rekening tujuan Pembayaran Kas dan mengunggah bukti transfer.", "Next you'll see the bank accounts and upload your transfer proof.")
+          : tr("Status Anda langsung berubah dan pengurus diberi tahu. Pembayaran Kas untuk alumni dan anggota yang pindah diputuskan pengurus, jadi langkah pembayaran dilewati.", "Your status changes straight away and the board is notified. The board decides on contributions for alumni and members who moved, so the payment step is skipped.")}
       </NextStep>
     </MemberShell>
   );

@@ -110,7 +110,7 @@ export function RegisterForm() {
         {errs.consent && <p className="err gap-s"><Icon name="alert" size="s" />{errs.consent}</p>}
         <Privacy />
       </section>
-      <NextStep>{tr("Tombol di bawah aktif setelah semua kolom bertanda * terisi dan persetujuan privasi dicentang. Anda melihat ringkasan data dulu, lalu mengunggah Kartu Pelajar / Öğrenci Belgesi dan bukti transfer iuran. Data Anda belum terkirim sampai Anda menekan ", "The button below turns on once every field marked * is filled and the privacy consent is ticked. You'll see a summary first, then upload your student card / Öğrenci Belgesi and the contribution transfer proof. Nothing is sent until you press ")}<b>{tr("Kirim pendaftaran", "Submit registration")}</b>.</NextStep>
+      <NextStep>{tr("Tombol di bawah aktif setelah semua kolom bertanda * terisi dan persetujuan privasi dicentang. Anda melihat ringkasan data dulu, lalu mengunggah Kartu Pelajar / Öğrenci Belgesi dan bukti transfer Pembayaran Kas. Data Anda belum terkirim sampai Anda menekan ", "The button below turns on once every field marked * is filled and the privacy consent is ticked. You'll see a summary first, then upload your student card / Öğrenci Belgesi and the contribution transfer proof. Nothing is sent until you press ")}<b>{tr("Kirim pendaftaran", "Submit registration")}</b>.</NextStep>
       {confirming && (
         <ConfirmSheet values={d.form} institutions={institutions}
           title={tr("Apakah data Anda sudah benar?", "Is your data correct?")}
@@ -168,15 +168,15 @@ export function RegisterFiles() {
             : tr("Rekening belum tersedia", "No account available yet")}
         </button>
       </>}>
-      <h1>{tr("Berkas & iuran", "Files & contribution")}</h1>
-      <p className="lede">{tr("Unggah surat keterangan mahasiswa, lalu transfer iuran tahunan dan unggah buktinya. Keduanya wajib untuk mendaftar.", "Upload your student certificate, then transfer the yearly contribution and upload the proof. Both are required to register.")}</p>
+      <h1>{tr("Berkas & Pembayaran Kas", "Files & contribution")}</h1>
+      <p className="lede">{tr("Unggah surat keterangan mahasiswa, lalu lakukan Pembayaran Kas Tahunan dan unggah buktinya. Keduanya wajib untuk mendaftar.", "Upload your student certificate, then transfer the yearly contribution and upload the proof. Both are required to register.")}</p>
       <section className="fsec">
         <Upload label={tr("Kartu Pelajar / Öğrenci Belgesi", "Student card / Öğrenci Belgesi")}
           desc={tr("Unduh dari e-Devlet atau bagian kemahasiswaan kampus.", "Download it from e-Devlet or your student affairs office.")}
           required opts={{ scope: "registration", kind: "student_card", draft: d.draft }} value={d.cert} onChange={(u) => update({ cert: u })} />
       </section>
       <section className="fsec">
-        <h2><Icon name="bank" />{tr("Iuran", "Contribution")}</h2>
+        <h2><Icon name="bank" />{tr("Pembayaran Kas", "Contribution")}</h2>
         {methods.length > 1 && (
           <div className="field"><label className="label" htmlFor="rm">{tr("Metode Pembayaran", "Payment method")}</label>
             <select id="rm" className="select" value={m?.id ?? ""} onChange={(e) => update({ method: e.target.value })}>{methods.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></div>

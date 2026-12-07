@@ -15,9 +15,9 @@ const PATHS: Path[] = [
   {
     to: "/masuk", icon: "idcard", primary: true,
     k: ["Sudah terdaftar", "Already a member"],
-    t: ["Cek data & bayar iuran", "Check your data & pay"],
+    t: ["Cek data & Pembayaran Kas", "Check your data & pay"],
     d: ["Untuk anggota PPI Bursa. Masuk dengan nomor paspor atau TC Kimlik.", "For PPI Bursa members. Sign in with your passport or TC Kimlik number."],
-    steps: [["Masuk", "Sign in"], ["Data", "Data"], ["Status", "Status"], ["Iuran", "Pay"]],
+    steps: [["Masuk", "Sign in"], ["Data", "Data"], ["Status", "Status"], ["Pembayaran Kas", "Pay"]],
     time: ["± 3 menit", "≈ 3 min"],
   },
   {
@@ -72,7 +72,7 @@ export default function Home() {
       </nav>
 
       <NextStep>
-        {tr("Ketuk salah satu jalur di atas. Ragu? Jika Anda pernah mengisi formulir PPI Bursa atau membayar iuran sebelumnya, pilih ", "Tap one of the paths above. Not sure? If you've filled in a PPI Bursa form or paid a contribution before, choose ")}
+        {tr("Ketuk salah satu jalur di atas. Ragu? Jika Anda pernah mengisi formulir PPI Bursa atau melakukan Pembayaran Kas sebelumnya, pilih ", "Tap one of the paths above. Not sure? If you've filled in a PPI Bursa form or paid a contribution before, choose ")}
         <b>{tr("Sudah terdaftar", "Already a member")}</b>.
       </NextStep>
     </MemberShell>

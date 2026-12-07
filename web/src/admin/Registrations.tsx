@@ -65,7 +65,7 @@ export default function Registrations() {
                   <td className="nm"><b>{r.payload.full_name}</b><small className="mono">{r.email}</small></td>
                   <td>{data.inst.find((i) => i.id === r.payload.institution_id)?.name ?? r.payload.institution_other ?? "—"}</td>
                   <td>{ago(r.created_at, lang)}</td>
-                  <td>{r.duplicate_of && <span className="tag bad">{tr("Duplikat?", "Duplicate?")}</span>} {r.member_files.some((f) => f.kind === "payment_proof") && <span className="tag info plain">{tr("Iuran", "Paid")}</span>}</td>
+                  <td>{r.duplicate_of && <span className="tag bad">{tr("Duplikat?", "Duplicate?")}</span>} {r.member_files.some((f) => f.kind === "payment_proof") && <span className="tag info plain">{tr("Bukti bayar", "Paid")}</span>}</td>
                 </tr>
               ))}</tbody>
             </table></div>
@@ -98,7 +98,7 @@ export default function Registrations() {
           </aside>
         )}
       </div>
-      <PageNote>{tr("Setujui membuat anggota baru dengan nomor anggota permanen, kode referensi iuran, dan konfirmasi periode ini. Jika ada bukti transfer, pembayarannya langsung masuk antrian Pembayaran.", "Approving creates the member with a permanent member number, a contribution reference code and this period's confirmation. If a transfer proof is attached, the payment goes straight into the Payments queue.")}</PageNote>
+      <PageNote>{tr("Setujui membuat anggota baru dengan nomor anggota permanen, kode referensi Pembayaran Kas, dan konfirmasi periode ini. Jika ada bukti transfer, pembayarannya langsung masuk antrian Pembayaran.", "Approving creates the member with a permanent member number, a contribution reference code and this period's confirmation. If a transfer proof is attached, the payment goes straight into the Payments queue.")}</PageNote>
     </>
   );
 }

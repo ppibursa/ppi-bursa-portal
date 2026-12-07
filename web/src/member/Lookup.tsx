@@ -13,7 +13,7 @@ export function Privacy() {
       <summary><Icon name="shield" size="s" />{tr("Data apa yang disimpan, dan untuk apa?", "What do we store, and why?")}<span className="chev"><Icon name="chevD" size="s" /></span></summary>
       <div className="body">
         <ul>
-          <li>{tr("Data keanggotaan dipakai pengurus PPI Bursa untuk pendataan anggota, iuran, dan bantuan darurat.", "The PPI Bursa board uses membership data for the member register, contributions and emergency help.")}</li>
+          <li>{tr("Data keanggotaan dipakai pengurus PPI Bursa untuk pendataan anggota, Pembayaran Kas, dan bantuan darurat.", "The PPI Bursa board uses membership data for the member register, contributions and emergency help.")}</li>
           <li>{tr("Nomor paspor dan TC Kimlik tidak disimpan utuh. Kami hanya menyimpan sidik acak (hash) dan 4 karakter terakhir.", "Passport and TC Kimlik numbers are never stored in full: only a one-way hash and the last 4 characters.")}</li>
           <li>{tr("Agama, golongan darah, dan alergi bersifat opsional dan hanya dilihat pengurus.", "Religion, blood type and allergies are optional and visible to the board only.")}</li>
           <li>{tr("Setiap perubahan dicatat. Anda bisa meminta data dihapus lewat pengurus.", "Every change is logged. You can ask the board to delete your data.")}</li>
@@ -65,7 +65,7 @@ export default function Lookup() {
         <button className="btn ghost" type="button" onClick={() => nav("/")} aria-label={tr("Kembali ke pilihan awal", "Back to the start")}><Icon name="arrowL" /></button>
         <button className={"btn" + (busy ? " loading" : "")} form="f-lookup" type="submit">{tr("Buka data saya", "Open my data")}<Icon name="arrowR" /></button>
       </>}>
-      <h1>{tr("Cek data & bayar iuran tahunan", "Check your data & pay the yearly contribution")}</h1>
+      <h1>{tr("Cek data & Pembayaran Kas Tahunan", "Check your data & pay the yearly contribution")}</h1>
       <p className="lede">{tr("Masukkan nomor paspor atau nomor TC Kimlik Anda. Data keanggotaan Anda langsung terbuka.", "Enter your passport or TC Kimlik number. Your membership record opens straight away.")}</p>
       {loc.state?.expired && <div className="notice warn gap"><Icon name="clock" /><span>{tr("Sesi Anda sudah berakhir (30 menit). Masukkan nomor Anda lagi.", "Your session ended (30 minutes). Enter your number again.")}</span></div>}
       <form id="f-lookup" className="stack gap-l" onSubmit={submit} noValidate>

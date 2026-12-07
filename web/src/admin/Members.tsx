@@ -236,7 +236,7 @@ export default function Members() {
 
   function exportCsv() {
     downloadCsv(`anggota-${lc}-${new Date().toISOString().slice(0, 10)}.csv`, [
-      ["member_no", "nama", "email", "whatsapp", "angkatan", "institusi", "paspor_last4", "tc_last4", `konfirmasi_${cfg?.current_period}`, "iuran", "kode_referensi"],
+      ["member_no", "nama", "email", "whatsapp", "angkatan", "institusi", "paspor_last4", "tc_last4", `konfirmasi_${cfg?.current_period}`, "pembayaran_kas", "kode_referensi"],
       ...filtered.map((m) => [m.member_no, m.full_name, m.email, m.whatsapp, m.arrival_year, m.institution, m.passport_last4, m.tc_kimlik_last4, m.confirmed_at ? "Updated" : "Non Updated", m.pay_status, m.reference_code]),
     ]);
   }
@@ -255,8 +255,8 @@ export default function Members() {
           {lc === "active" && <>
             <select className="select" aria-label={tr("Konfirmasi", "Confirmation")} value={conf} onChange={(e) => setConf(e.target.value)}>
               <option value="">{tr("Semua konfirmasi", "Any confirmation")}</option><option value="yes">{tr("Sudah konfirmasi", "Confirmed")}</option><option value="no">{tr("Belum konfirmasi", "Not confirmed")}</option></select>
-            <select className="select" aria-label={tr("Iuran", "Contribution")} value={pay} onChange={(e) => setPay(e.target.value)}>
-              <option value="">{tr("Semua iuran", "Any contribution")}</option><option value="verified">{tr("Terverifikasi", "Verified")}</option><option value="pending">{tr("Menunggu", "Pending")}</option><option value="unpaid">{tr("Belum bayar", "Unpaid")}</option><option value="rejected">{tr("Ditolak", "Rejected")}</option></select>
+            <select className="select" aria-label={tr("Pembayaran Kas", "Contribution")} value={pay} onChange={(e) => setPay(e.target.value)}>
+              <option value="">{tr("Semua Pembayaran Kas", "Any contribution")}</option><option value="verified">{tr("Terverifikasi", "Verified")}</option><option value="pending">{tr("Menunggu", "Pending")}</option><option value="unpaid">{tr("Belum bayar", "Unpaid")}</option><option value="rejected">{tr("Ditolak", "Rejected")}</option></select>
             <label className="check-inline"><span className="switch"><input type="checkbox" checked={needLink} onChange={(e) => setNeedLink(e.target.checked)} /><span /></span>{tr("Butuh tautan admin", "Needs admin link")}</label>
           </>}
           <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
@@ -269,7 +269,7 @@ export default function Members() {
         ) : (
           <>
             <div className="tbl-wrap"><table className="tbl">
-              <thead><tr><th>{tr("No.", "No.")}</th><th>{tr("Nama", "Name")}</th><th>{tr("Angkatan", "Cohort")}</th><th>{tr("Institusi", "Institution")}</th><th>{tr("Identitas", "IDs")}</th>{lc === "active" && <><th>{tr(`Konfirmasi ${cfg?.current_period}`, `Confirmed ${cfg?.current_period}`)}</th><th>{tr("Iuran", "Fee")}</th></>}<th /></tr></thead>
+              <thead><tr><th>{tr("No.", "No.")}</th><th>{tr("Nama", "Name")}</th><th>{tr("Angkatan", "Cohort")}</th><th>{tr("Institusi", "Institution")}</th><th>{tr("Identitas", "IDs")}</th>{lc === "active" && <><th>{tr(`Konfirmasi ${cfg?.current_period}`, `Confirmed ${cfg?.current_period}`)}</th><th>{tr("Pembayaran Kas", "Fee")}</th></>}<th /></tr></thead>
               <tbody>{slice.map((m) => (
                 <tr key={m.id} tabIndex={0} className="click" onClick={() => setParams({ buka: m.id })} onKeyDown={(e) => e.key === "Enter" && setParams({ buka: m.id })}>
                   <td className="mono">{String(m.member_no).padStart(4, "0")}</td>

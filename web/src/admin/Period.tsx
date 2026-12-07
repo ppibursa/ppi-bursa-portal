@@ -42,7 +42,7 @@ export default function Period() {
         <section className="panel">
           <div className="panel-h"><h2>{tr("Periode berjalan", "Current period")}</h2><span className="right tag info plain">{cfg.current_period}</span></div>
           <div className="panel-b">
-            <dl className="dl"><dt>{tr("Dibuka", "Opened")}</dt><dd>{fmtDate(cfg.period_opened, lang)}</dd><dt>{tr("Batas iuran", "Due")}</dt><dd>{fmtDate(cfg.deadline, lang)}</dd></dl>
+            <dl className="dl"><dt>{tr("Dibuka", "Opened")}</dt><dd>{fmtDate(cfg.period_opened, lang)}</dd><dt>{tr("Batas Pembayaran Kas", "Due")}</dt><dd>{fmtDate(cfg.deadline, lang)}</dd></dl>
             <div className="form-grid">
               <div className="field"><label className="label" htmlFor="po">{tr("Tanggal dibuka", "Opening date")}</label><input id="po" type="date" className="input" value={opened} onChange={(e) => setOpened(e.target.value)} /></div>
               <div className="field"><label className="label" htmlFor="pd">{tr("Batas pembayaran", "Payment deadline")}</label><input id="pd" type="date" className="input" value={due} onChange={(e) => setDue(e.target.value)} /></div>
@@ -56,17 +56,17 @@ export default function Period() {
             <div className="field"><label className="label" htmlFor="np">{tr("Nama periode baru", "New period name")}</label><input id="np" className="input mono" value={p} onChange={(e) => setP(e.target.value)} /></div>
             <ul className="log">
               <li>{tr("Konfirmasi data semua anggota kembali ke Belum untuk periode baru.", "Every member's confirmation resets to No for the new period.")}</li>
-              <li>{tr(`Setiap anggota aktif mendapat baris iuran Belum bayar dengan kode IURAN${p}-xxxx.`, `Every active member gets an Unpaid contribution row with code IURAN${p}-xxxx.`)}</li>
+              <li>{tr(`Setiap anggota aktif mendapat baris Pembayaran Kas Belum bayar dengan kode IURAN${p}-xxxx.`, `Every active member gets an Unpaid contribution row with code IURAN${p}-xxxx.`)}</li>
               <li>{tr(`Data periode ${cfg.current_period} tetap tersimpan.`, `Period ${cfg.current_period} data stays stored.`)}</li>
               <li>{tr("Tanggal dibuka dan batas di kiri ikut dipakai.", "The opening date and deadline on the left are used.")}</li>
             </ul>
             <div className="field"><label className="label" htmlFor="ty">{tr(`Ketik ${p} untuk konfirmasi`, `Type ${p} to confirm`)}</label><input id="ty" className="input mono" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} /></div>
             <button className={"btn block" + (busy ? " loading" : "")} disabled={!p.trim() || typed.trim() !== p.trim()} onClick={run}><Icon name="refresh" />{tr(`Mulai periode ${p}`, `Start period ${p}`)}</button>
-            {done != null && <div className="notice ok"><Icon name="check" /><span>{tr(`Periode ${p} dimulai · ${done} baris iuran dibuat.`, `Period ${p} started · ${done} contribution rows created.`)}</span></div>}
+            {done != null && <div className="notice ok"><Icon name="check" /><span>{tr(`Periode ${p} dimulai · ${done} baris Pembayaran Kas dibuat.`, `Period ${p} started · ${done} contribution rows created.`)}</span></div>}
           </div>
         </section>
       </div>
-      <PageNote>{tr("Jalankan sekali setahun, setelah jumlah iuran di Pengaturan sudah benar. Setelah itu kirim pengumuman dan pengingat dari halaman Pengingat.", "Run once a year, after the fee in Settings is right. Then send the announcement and reminders from the Reminders page.")}</PageNote>
+      <PageNote>{tr("Jalankan sekali setahun, setelah jumlah Pembayaran Kas di Pengaturan sudah benar. Setelah itu kirim pengumuman dan pengingat dari halaman Pengingat.", "Run once a year, after the fee in Settings is right. Then send the announcement and reminders from the Reminders page.")}</PageNote>
     </>
   );
 }

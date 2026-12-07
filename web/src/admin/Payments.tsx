@@ -61,7 +61,7 @@ export default function Payments() {
           <div className="tabs" role="tablist">{TABS.map((s) => <button key={s} role="tab" aria-selected={tab === s} onClick={() => setTab(s)}>{label[s]}<span className="c">{data?.stats[s] ?? 0}</span></button>)}</div>
           <div className="filters">
             <div className="search"><Icon name="search" /><input className="input" placeholder={tr("Cari nama atau kode referensi", "Search name or reference code")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
-            <button className="btn ghost sm" onClick={() => downloadCsv(`iuran-${cfg?.current_period}-${tab}.csv`, [["reference_code", "member_no", "name", "status", "amount", "submitted_at"], ...rows.map((r) => [r.reference_code, r.members.member_no, r.members.full_name, r.status, r.amount, r.submitted_at])])}><Icon name="download" size="s" />CSV</button>
+            <button className="btn ghost sm" onClick={() => downloadCsv(`pembayaran-kas-${cfg?.current_period}-${tab}.csv`, [["reference_code", "member_no", "name", "status", "amount", "submitted_at"], ...rows.map((r) => [r.reference_code, r.members.member_no, r.members.full_name, r.status, r.amount, r.submitted_at])])}><Icon name="download" size="s" />CSV</button>
           </div>
           {!data ? <div className="empty"><div className="spinner" /></div> : rows.length === 0 ? <div className="empty"><Icon name="check" /><b>{tab === "pending" ? tr("Semua pembayaran sudah diperiksa", "All payments checked") : tr("Kosong", "Empty")}</b></div> : (
             <div className="tbl-wrap"><table className="tbl">

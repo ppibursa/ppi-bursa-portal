@@ -72,11 +72,11 @@ export default function CheckStatus() {
                 ))}
               </div>
               <div className="search"><Icon name="search" /><input className="input" placeholder={tr("Cari nama atau no. anggota", "Search name or member no.")} value={q} onChange={(e) => setQ(e.target.value)} /></div>
-              <button className="btn ghost sm" onClick={() => downloadCsv(`status-cek-${cfg?.current_period}-${filter}.csv`, [["member_no", "nama", "angkatan", "status_cek", "dicek_lewat", "dicek_pada", "terakhir_dibuka", "iuran", "whatsapp", "email"], ...list.map((r) => [r.member_no, r.full_name, r.arrival_year, r.confirmed_at ? "Updated" : "Non Updated", r.confirmed_via, r.confirmed_at, r.last_opened_at, r.pay_status, r.whatsapp, r.email])])}><Icon name="download" size="s" />CSV</button>
+              <button className="btn ghost sm" onClick={() => downloadCsv(`status-cek-${cfg?.current_period}-${filter}.csv`, [["member_no", "nama", "angkatan", "status_cek", "dicek_lewat", "dicek_pada", "terakhir_dibuka", "pembayaran_kas", "whatsapp", "email"], ...list.map((r) => [r.member_no, r.full_name, r.arrival_year, r.confirmed_at ? "Updated" : "Non Updated", r.confirmed_via, r.confirmed_at, r.last_opened_at, r.pay_status, r.whatsapp, r.email])])}><Icon name="download" size="s" />CSV</button>
             </div>
             {!status.data ? <div className="empty"><div className="spinner" /></div> : list.length === 0 ? <div className="empty"><Icon name="check" /><b>{tr("Tidak ada anggota di sini", "No members here")}</b></div> : (
               <div className="tbl-wrap"><table className="tbl">
-                <thead><tr><th>{tr("No.", "No.")}</th><th>{tr("Nama", "Name")}</th><th>{tr("Angkatan", "Cohort")}</th><th>{tr("Status cek", "Checked")}</th><th>{tr("Lewat", "Via")}</th><th>{tr("Terakhir dibuka", "Last opened")}</th><th>{tr("Iuran", "Fee")}</th></tr></thead>
+                <thead><tr><th>{tr("No.", "No.")}</th><th>{tr("Nama", "Name")}</th><th>{tr("Angkatan", "Cohort")}</th><th>{tr("Status cek", "Checked")}</th><th>{tr("Lewat", "Via")}</th><th>{tr("Terakhir dibuka", "Last opened")}</th><th>{tr("Pembayaran Kas", "Fee")}</th></tr></thead>
                 <tbody>{list.map((r) => (
                   <tr key={r.id} className="click" tabIndex={0} onClick={() => (location.hash = `#/admin/anggota?buka=${r.id}`)} onKeyDown={(e) => e.key === "Enter" && (location.hash = `#/admin/anggota?buka=${r.id}`)}>
                     <td className="mono">{String(r.member_no).padStart(4, "0")}</td>

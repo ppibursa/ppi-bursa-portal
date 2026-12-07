@@ -30,7 +30,7 @@ function MethodCard({ m, onSaved }: { m: M; onSaved: () => void }) {
         <div className="field"><label className="label" htmlFor={m.id + "cur"}>{tr("Mata uang", "Currency")}</label><select id={m.id + "cur"} className="select" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}><option>IDR</option><option>TRY</option><option>EUR</option><option>USD</option></select></div>
         {inp("account_number", tr("Nomor rekening / IBAN", "Account number / IBAN"))}
         {inp("account_holder", tr("Atas nama", "Account holder"))}
-        {inp("amount", tr("Jumlah iuran", "Fee amount"))}
+        {inp("amount", tr("Jumlah Pembayaran Kas", "Fee amount"))}
         <div className="field"><span className="label">{tr("Aktif", "Active")}</span><label className="check-inline"><span className="switch"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /><span /></span>{f.active ? tr("Tampil untuk anggota", "Shown to members") : tr("Disembunyikan", "Hidden")}</label></div>
         <div className="field full"><label className="label" htmlFor={m.id + "ins"}>{tr("Petunjuk tambahan untuk anggota", "Extra instructions for members")}</label><textarea id={m.id + "ins"} className="textarea" rows={2} value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} /></div>
       </div>
@@ -80,7 +80,7 @@ export default function Settings() {
       <div className="grid-2">
         <div style={{ display: "grid", gap: 24 }}>
           <section className="panel">
-            <div className="panel-h"><div><h2>{tr("Metode pembayaran", "Payment methods")}</h2><p className="sub">{tr("Rekening dan jumlah iuran yang dilihat anggota.", "The accounts and fee members see.")}</p></div><div className="right"><button className="btn ghost sm" onClick={addMethod}><Icon name="plus" size="s" />{tr("Tambah", "Add")}</button></div></div>
+            <div className="panel-h"><div><h2>{tr("Metode pembayaran", "Payment methods")}</h2><p className="sub">{tr("Rekening dan jumlah Pembayaran Kas yang dilihat anggota.", "The accounts and fee members see.")}</p></div><div className="right"><button className="btn ghost sm" onClick={addMethod}><Icon name="plus" size="s" />{tr("Tambah", "Add")}</button></div></div>
             <div className="panel-b">{data.methods.map((m) => <MethodCard key={m.id} m={m} onSaved={reload} />)}</div>
           </section>
           <section className="panel">
@@ -115,7 +115,7 @@ export default function Settings() {
           </div>
         </section>
       </div>
-      <PageNote>{tr("Atur rekening dan jumlah iuran sebelum mengumumkan periode baru. Metode yang tidak aktif tidak terlihat oleh anggota.", "Set the account and fee before announcing a new period. Inactive methods are hidden from members.")}</PageNote>
+      <PageNote>{tr("Atur rekening dan jumlah Pembayaran Kas sebelum mengumumkan periode baru. Metode yang tidak aktif tidak terlihat oleh anggota.", "Set the account and fee before announcing a new period. Inactive methods are hidden from members.")}</PageNote>
     </>
   );
 }

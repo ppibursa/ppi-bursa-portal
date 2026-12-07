@@ -21,10 +21,60 @@ export default function Reminders() {
 
   const list = useMemo(() => (data ?? []).filter((m) => who === "unconf" ? !m.confirmed_at : who === "unpaid" ? (m.pay_status ?? "unpaid") === "unpaid" : !m.confirmed_at || (m.pay_status ?? "unpaid") === "unpaid"), [data, who]);
   const emails = list.map((m) => m.email).filter(Boolean) as string[];
-  const subject = tr(`Pengingat: cek data & iuran PPI Bursa ${cfg?.current_period}`, `Reminder: PPI Bursa data check & contribution ${cfg?.current_period}`);
+  const p = cfg?.current_period ?? "";
+  const subject = tr(`Pengingat Pendataan Pelajar PPI Bursa ${p}`, `Reminder: PPI Bursa student data collection (Pendataan Pelajar) ${p}`);
+  // "teman-teman PPI Bursa" / "PPI Bursa members" is swapped for the member's first name in the WhatsApp links below.
   const body = tr(
-    `Halo teman-teman PPI Bursa,\n\nData keanggotaan untuk periode ${cfg?.current_period} belum dikonfirmasi atau iuran belum dibayar. Butuh kurang dari 3 menit:\n1. Buka ${portal}\n2. Masukkan nomor paspor atau TC Kimlik\n3. Periksa data, lalu bayar iuran dan unggah buktinya.\n\nBatas pembayaran: ${cfg ? fmtDate(cfg.deadline, "id") : ""}.\n\nSalam,\nPengurus PPI Bursa`,
-    `Hello PPI Bursa members,\n\nYour membership data for period ${cfg?.current_period} isn't confirmed yet, or the contribution isn't paid. It takes under 3 minutes:\n1. Open ${portal}\n2. Enter your passport or TC Kimlik number\n3. Check your data, then pay and upload the proof.\n\nDeadline: ${cfg ? fmtDate(cfg.deadline, "en") : ""}.\n\nRegards,\nThe PPI Bursa board`);
+    `Halo teman-teman PPI Bursa,
+
+` +
+    `Ini pengingat Pendataan Pelajar PPI Bursa periode ${p}. Data keanggotaan Anda belum dikonfirmasi, atau Pembayaran Kas Tahunan Anda belum kami terima.
+
+` +
+    `Caranya mudah, kurang dari 3 menit:
+` +
+    `1. Buka ${portal}
+` +
+    `2. Pilih "Sudah terdaftar", lalu masukkan nomor paspor atau TC Kimlik
+` +
+    `3. Periksa dan perbarui data Anda
+` +
+    `4. Lakukan Pembayaran Kas Tahunan, lalu unggah bukti transfernya
+
+` +
+    `Batas Pembayaran Kas Tahunan: ${cfg ? fmtDate(cfg.deadline, "id") : ""}.
+
+` +
+    `Terima kasih atas partisipasinya!
+
+` +
+    `Salam,
+Pengurus PPI Bursa`,
+    `Hello PPI Bursa members,
+
+` +
+    `This is a reminder about the PPI Bursa student data collection (Pendataan Pelajar) for period ${p}. Your membership data isn't confirmed yet, or we haven't received your yearly fund payment (Pembayaran Kas Tahunan).
+
+` +
+    `It takes under 3 minutes:
+` +
+    `1. Open ${portal}
+` +
+    `2. Choose "Already a member", then enter your passport or TC Kimlik number
+` +
+    `3. Check and update your data
+` +
+    `4. Make the yearly fund payment, then upload the transfer proof
+
+` +
+    `Deadline: ${cfg ? fmtDate(cfg.deadline, "en") : ""}.
+
+` +
+    `Thank you for taking part!
+
+` +
+    `Regards,
+The PPI Bursa board`);
   const copy = (s: string, msg: string) => { navigator.clipboard?.writeText(s); toast(msg, "copy"); };
 
   return (
@@ -34,7 +84,7 @@ export default function Reminders() {
           <div className="panel-h"><h2>{tr("Penerima", "Recipients")}</h2></div>
           <div className="panel-b">
             <div className="choices">
-              {([["unconf", tr("Belum konfirmasi data", "Data not confirmed")], ["unpaid", tr("Belum bayar iuran", "Contribution unpaid")], ["both", tr("Belum konfirmasi atau belum bayar", "Not confirmed or unpaid")]] as const).map(([k, l]) => (
+              {([["unconf", tr("Belum konfirmasi data", "Data not confirmed")], ["unpaid", tr("Belum melakukan Pembayaran Kas", "Fund payment not made")], ["both", tr("Belum konfirmasi atau belum bayar", "Not confirmed or unpaid")]] as const).map(([k, l]) => (
                 <label className="choice" key={k}><input type="radio" name="who" checked={who === k} onChange={() => setWho(k)} /><span className="mark" /><span><b>{l}</b></span></label>
               ))}
             </div>

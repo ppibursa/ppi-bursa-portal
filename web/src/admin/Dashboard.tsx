@@ -100,7 +100,7 @@ export default function Dashboard() {
       </div>
       <section className="panel">
         <div className="panel-h">
-          <div><h2>{tr(`Iuran periode ${cfg.current_period}`, `Contributions, period ${cfg.current_period}`)}</h2><p className="sub">{tr(`Batas ${fmtDate(due, lang)}`, `Due ${fmtDate(due, lang)}`)}</p></div>
+          <div><h2>{tr(`Pembayaran Kas periode ${cfg.current_period}`, `Contributions, period ${cfg.current_period}`)}</h2><p className="sub">{tr(`Batas ${fmtDate(due, lang)}`, `Due ${fmtDate(due, lang)}`)}</p></div>
           <div className="right"><div className="period-line"><div className="tr"><i style={{ width: (day / span) * 100 + "%" }} /><b style={{ left: (day / span) * 100 + "%" }} /></div>
             <div className="ends"><span>{fmtDate(opened, lang, false)}</span><span>{tr(`Hari ke-${day} dari ${span}`, `Day ${day} of ${span}`)}</span><span>{fmtDate(due, lang, false)}</span></div></div></div>
         </div>

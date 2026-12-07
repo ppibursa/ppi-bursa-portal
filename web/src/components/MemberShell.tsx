@@ -11,12 +11,12 @@ const STEPS: Record<Line, Step[]> = {
     { t: ["Masuk", "Sign in"], d: ["Nomor paspor atau TC Kimlik", "Passport or TC Kimlik number"] },
     { t: ["Periksa data", "Check data"], d: ["Ubah yang berubah", "Change what changed"] },
     { t: ["Status studi", "Study status"], d: ["Kuliah, lulus, atau pindah", "Studying, graduated or moved"] },
-    { t: ["Bayar iuran", "Pay"], d: ["Transfer & bukti", "Transfer & proof"] },
+    { t: ["Pembayaran Kas", "Pay"], d: ["Transfer & bukti", "Transfer & proof"] },
     { t: ["Selesai", "Done"], d: ["Ringkasan", "Summary"] },
   ],
   b: [
     { t: ["Formulir", "Form"], d: ["Data diri", "Your details"] },
-    { t: ["Berkas", "Files"], d: ["Surat keterangan & iuran", "Certificate & contribution"] },
+    { t: ["Berkas", "Files"], d: ["Surat keterangan & Pembayaran Kas", "Certificate & contribution"] },
     { t: ["Terkirim", "Sent"], d: ["Diperiksa pengurus", "Board review"] },
   ],
   a: [
@@ -25,7 +25,7 @@ const STEPS: Record<Line, Step[]> = {
   ],
 };
 const TITLE: Record<Line, [string, string]> = {
-  m: ["Cek data & iuran", "Data check & contribution"],
+  m: ["Cek data & Pembayaran Kas", "Data check & contribution"],
   b: ["Pendaftaran anggota baru", "New member registration"],
   a: ["Bantuan pengurus", "Help from the board"],
 };
