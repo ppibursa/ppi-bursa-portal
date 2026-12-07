@@ -10,7 +10,7 @@
 //    Instead of the service role key you may set IMPORT_FN_URL + IMPORT_TOKEN (temporary import-once function).
 // 3. Two admins review import-report.txt and conflicts.csv, then run again with --apply.
 //    Add --legacy-updated-confirms to count the old "Updated" status as confirmed for the current period (open question 1).
-// 4. Delete the CSV files. Raw passport and TC Kimlik numbers are hashed in the database and never stored.
+// 4. Delete the CSV files. Passport and TC Kimlik numbers are matched by hash; the full numbers are kept only in private.id_vault for the admin Excel export.
 import { readFileSync, writeFileSync } from "node:fs";
 import { backend } from "./lib/env.ts";
 import { readTable, toCsv } from "./lib/csv.ts";

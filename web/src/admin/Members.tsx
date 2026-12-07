@@ -201,8 +201,10 @@ export default function Members() {
   const tr = useT();
   const { lang } = useLang();
   const { cfg } = useAdmin();
+  const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState("");
+  const [xlsBusy, setXlsBusy] = useState(false);
   const [lc, setLc] = useState("active");
   const [cohort, setCohort] = useState(params.get("angkatan") ?? "");
   const [conf, setConf] = useState("");
@@ -240,6 +242,21 @@ export default function Members() {
       ...filtered.map((m) => [m.member_no, m.full_name, m.email, m.whatsapp, m.arrival_year, m.institution, m.passport_last4, m.tc_kimlik_last4, m.confirmed_at ? "Updated" : "Non Updated", m.pay_status, m.reference_code]),
     ]);
   }
+  async function exportExcel() {
+    if (!cfg || xlsBusy) return;
+    setXlsBusy(true);
+    try {
+      const { exportWorkbook } = await import("./excel");
+      const r = await exportWorkbook(cfg.current_period);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(r.file); a.download = r.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      if (r.maskedIds) toast(tr(`Excel diunduh. ${r.maskedIds} nomor TC/paspor hanya 4 digit terakhir; lengkapi di Pengaturan.`, `Excel downloaded. ${r.maskedIds} TC/passport numbers show only the last 4; complete them in Settings.`), "alert", true);
+      else toast(tr(`Excel diunduh: ${r.members} anggota`, `Excel downloaded: ${r.members} members`));
+    } catch (e) {
+      toast(e instanceof Error ? e.message : String(e), "alert", true);
+    } finally { setXlsBusy(false); }
+  }
   const close = () => { const p = new URLSearchParams(params); p.delete("buka"); p.delete("baru"); p.delete("nama"); p.delete("kontak"); setParams(p); };
   const prefill = isNew ? { full_name: params.get("nama") ?? "", ...(params.get("kontak")?.includes("@") ? { email: params.get("kontak")! } : { whatsapp: params.get("kontak") ?? "" }) } : undefined;
 
@@ -261,6 +278,8 @@ export default function Members() {
           </>}
           <span style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             <button className="btn ghost sm" onClick={exportCsv}><Icon name="download" size="s" />CSV</button>
+            <button className="btn ghost sm" onClick={exportExcel} disabled={xlsBusy} title={tr("Semua tab seperti DATABASE PUSAT: per tahun, Alumni, Pindah, Total, DIAGRAM", "Every tab like DATABASE PUSAT: per year, Alumni, Left, Total, DIAGRAM")}>
+              {xlsBusy ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <Icon name="download" size="s" />}{tr("Unduh Excel", "Download Excel")}</button>
             <button className="btn sm" onClick={() => setParams({ baru: "1" })}><Icon name="plus" size="s" />{tr("Tambah anggota", "Add member")}</button>
           </span>
         </div>

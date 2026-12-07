@@ -39,6 +39,45 @@ function MethodCard({ m, onSaved }: { m: M; onSaved: () => void }) {
   );
 }
 
+/** One-off: the full TC Kimlik and passport numbers for the Excel export, read from the old workbook in this browser. */
+function LegacyIds() {
+  const tr = useT();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ found: number; filled: number; already: number; unmatched: number; missing: number } | null>(null);
+  async function pick(file: File | undefined) {
+    if (!file) return;
+    setBusy(true); setRes(null);
+    try {
+      const { readLegacyIds, fillIds } = await import("./excel");
+      const values = await readLegacyIds(file);
+      if (!values.length) { toast(tr("Tidak ada kolom TC Kimlik atau paspor di file ini.", "No TC Kimlik or passport column in this file."), "alert", true); return; }
+      setRes({ found: values.length, ...(await fillIds(values)) });
+    } catch (e) { toast(e instanceof Error ? e.message : String(e), "alert", true); }
+    finally { setBusy(false); }
+  }
+  return (
+    <section className="panel">
+      <div className="panel-h"><div><h2>{tr("Nomor TC & paspor lengkap", "Full TC & passport numbers")}</h2>
+        <p className="sub">{tr("Untuk Unduh Excel. Nomor dari pendaftaran dan perubahan baru tersimpan otomatis; nomor lama diambil sekali dari workbook DATABASE PUSAT.", "For Download Excel. Numbers from new registrations and changes are kept automatically; older numbers are read once from the DATABASE PUSAT workbook.")}</p></div></div>
+      <div className="panel-b">
+        <label className="btn ghost" style={{ justifySelf: "start" }}>
+          {busy ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <Icon name="upload" size="s" />}{tr("Pilih workbook (.xlsx)", "Choose workbook (.xlsx)")}
+          <input type="file" accept=".xlsx" hidden disabled={busy} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+        {res && <dl className="dl">
+          <dt>{tr("Nomor ditemukan di file", "Numbers found in the file")}</dt><dd>{res.found}</dd>
+          <dt>{tr("Baru dilengkapi", "Newly completed")}</dt><dd>{res.filled}</dd>
+          <dt>{tr("Sudah lengkap sebelumnya", "Already complete")}</dt><dd>{res.already}</dd>
+          <dt>{tr("Bukan milik anggota mana pun", "Not any member's")}</dt><dd>{res.unmatched}</dd>
+          <dt>{tr("Anggota yang masih 4 digit", "Members still on last 4")}</dt><dd>{res.missing}</dd>
+        </dl>}
+        <p className="sub">{tr("File dibaca di browser ini; hanya nomor yang cocok dengan anggota yang tersimpan, tidak ada data lain yang berubah.", "The file is read in this browser; only numbers that match a member are kept, nothing else changes.")}</p>
+      </div>
+    </section>
+  );
+}
+
 export default function Settings() {
   const tr = useT();
   const toast = useToast();
@@ -92,6 +131,7 @@ export default function Settings() {
               <dl className="dl"><dt>{tr("Pemberitahuan privasi", "Privacy notice")}</dt><dd>v{cfg.privacy_notice_version}</dd></dl>
             </div>
           </section>
+          <LegacyIds />
           <section className="panel">
             <div className="panel-h"><h2>{tr("Pengurus dengan akses", "Board members with access")}</h2></div>
             <div className="panel-b" style={{ paddingTop: 6, paddingBottom: 6 }}><table className="facts"><tbody>{data.admins.map((a) => <tr key={a.user_id}><td>{a.display_name || a.user_id.slice(0, 8)}</td><td style={{ font: "inherit" }}><span className="tag ok">{a.role}</span></td></tr>)}</tbody></table></div>
