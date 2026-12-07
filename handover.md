@@ -196,14 +196,14 @@ Filled in on 6 Dec from the Google Form: Mandiri account + holder, amount Rp60.0
 **Not verified:**
 - **Admin UI after login.** No admin account exists yet, and Claude must not enter passwords on the hosted Supabase project. Only the login screen was seen. Embedded PostgREST relations used in admin pages (`dup:members!registrations_duplicate_of_fkey`, `member_files!payments_proof_file_id_fkey`, `members!inner`) were not exercised.
 - **Google Sheet mirror, Drive backup and archive.** These need a Google service account.
-- **GitHub Pages deploy.** Not pushed yet.
+- ~~GitHub Pages deploy~~ Done 7 Dec: live at https://ppibursa.github.io/ppi-bursa-portal/ (admin: add `#/admin`). Repo `ppibursa/ppi-bursa-portal` (public), pushed with the PPI Bursa GitHub account; commits are authored `PPI Bursa <ppibursa@gmail.com>` (repo-local git config). The live site loads the institution list from Supabase with no console errors.
 
 ---
 
 ## 6. Future tasks
 
 **User actions (Claude cannot do these):**
-1. **Create the first admin.**
+1. **Create the first admin.** Done 7 Dec for Faris (TOTP enrolled). Still check:
    - Supabase dashboard → Authentication → Users → Add user (auto-confirm).
    - Run the SQL below.
    - Sign in at `#/admin` and scan the TOTP QR.
@@ -213,7 +213,7 @@ Filled in on 6 Dec from the Google Form: Mandiri account + holder, amount Rp60.0
    insert into public.admin_users (user_id, role, display_name)
    select id, 'admin', 'Nama' from auth.users where email = '...';
    ```
-2. **Push to GitHub.**
+2. ~~**Push to GitHub.**~~ Done 7 Dec (see above).
    - Create an empty **public** repo, then run `git remote add origin …` and `git push -u origin main`.
    - Settings → Pages → Source: GitHub Actions.
    - The site will be at `https://<account>.github.io/<repo>/`.
