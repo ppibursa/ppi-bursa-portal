@@ -1,0 +1,15 @@
+{
+  "name": "ppi-bursa-scripts",
+  "private": true,
+  "type": "module",
+  "description": "One-time import and scheduled jobs (Node 22.18+ runs these .ts files directly).",
+  "scripts": {
+    "import": "node import.ts",
+    "mirror": "node mirror-sheet.ts",
+    "archive": "node archive-files.ts",
+    "backup-upload": "node backup-upload.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.45.4"
+  }
+}

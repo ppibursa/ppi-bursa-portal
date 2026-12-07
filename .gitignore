@@ -1,0 +1,18 @@
+node_modules
+web/dist
+web/.env.local
+.env
+.env.local
+# never commit legacy exports or import output: they contain personal data
+*.csv
+*.xlsx
+scripts/import-report.txt
+*.sql.age
+.impeccable/review
+.impeccable/mocks
+
+# import review files contain member names: keep them off GitHub
+import-review/
+.impeccable/hook.cache.json
+.impeccable/questions
+*.tsbuildinfo

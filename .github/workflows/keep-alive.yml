@@ -1,0 +1,11 @@
+name: Keep the free Supabase project awake
+on:
+  schedule: [{ cron: "0 6 */3 * *" }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST "https://vpgvwwtqmotjbzfwksho.supabase.co/rest/v1/rpc/portal_options" \
+            -H "apikey: sb_publishable_0jd-kxOE1x7RmC9qkRyplw_Wiiwuv_Z" -H "Content-Type: application/json" -d '{}' > /dev/null

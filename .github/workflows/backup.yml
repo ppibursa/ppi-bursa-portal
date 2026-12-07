@@ -1,0 +1,28 @@
+name: Weekly encrypted backup to Drive
+on:
+  schedule: [{ cron: "0 0 * * 0" }]    # Sunday 03:00 Istanbul
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    if: vars.DRIVE_BACKUP_FOLDER_ID != ''   # skipped until this job is set up (see README)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq age postgresql-client-16 || sudo apt-get install -y -qq age postgresql-client
+      - name: Dump and encrypt (the plain dump never leaves the runner)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_PUBLIC_KEY: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=public --schema=private --schema=auth -f dump.sql
+          age -r "$BACKUP_AGE_PUBLIC_KEY" -o dump.sql.age dump.sql
+          shred -u dump.sql
+      - run: npm install --no-audit --no-fund
+        working-directory: scripts
+      - run: node backup-upload.ts ../dump.sql.age
+        working-directory: scripts
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_BACKUP_FOLDER_ID: ${{ vars.DRIVE_BACKUP_FOLDER_ID }}

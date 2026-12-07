@@ -1,0 +1,16 @@
+# Supabase CLI config. Link once with:  npx supabase link --project-ref vpgvwwtqmotjbzfwksho
+project_id = "ppi-bursa-portal"
+
+[api]
+schemas = ["public"]
+
+[auth]
+site_url = "http://localhost:5173"
+enable_signup = false
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[functions.files]
+verify_jwt = false
