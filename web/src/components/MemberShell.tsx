@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LangToggle, useT } from "../lib/i18n";
-import { Icon, Mark } from "./Icon";
+import { Emblem, Lockup } from "./Brand";
+import { Icon } from "./Icon";
 
 export type Line = "m" | "b" | "a";
 type Step = { t: [string, string]; d: [string, string] };
@@ -29,13 +30,14 @@ const TITLE: Record<Line, [string, string]> = {
   a: ["Bantuan pengurus", "Help from the board"],
 };
 
-export function MemberShell({ line, station, skip = [], period, actions, children }: {
-  line: Line; station: number; skip?: number[]; period?: string; actions?: ReactNode; children: ReactNode;
+export function MemberShell({ line, station = 0, skip = [], period, actions, children }: {
+  /** Omit `line` for the start page: no step bar, one centred column. */
+  line?: Line; station?: number; skip?: number[]; period?: string; actions?: ReactNode; children: ReactNode;
 }) {
   const tr = useT();
   const mainRef = useRef<HTMLElement>(null);
-  const steps = STEPS[line];
-  const name = tr(...steps[station].t);
+  const steps = line ? STEPS[line] : [];
+  const name = line ? tr(...steps[station].t) : tr("Beranda", "Home");
   const state = (i: number) => (skip.includes(i) ? "skip" : i < station ? "done" : i === station ? "now" : "");
 
   useEffect(() => {
@@ -45,23 +47,23 @@ export function MemberShell({ line, station, skip = [], period, actions, childre
   }, [line, station, name]);
 
   return (
-    <div className="member-app">
+    <div className={"member-app" + (line ? "" : " home")}>
       <header className="band">
         <div className="band-in">
-          <Link className="wordmark" to="/" aria-label="PPI Bursa"><Mark /><b>PPI Bursa</b></Link>
+          <Link className="wordmark" to="/"><Lockup /></Link>
           {period ? <span className="chip">{tr("PERIODE", "PERIOD")} {period}</span> : <span style={{ marginLeft: "auto" }} />}
           <LangToggle />
         </div>
-        <div className="progress" aria-hidden="true">
+        {line && <div className="progress" aria-hidden="true">
           <div className="progress-in">
             <div className="progress-txt"><b>{name}</b><span className="desc">· {tr(...steps[station].d)}</span>
               <span className="count">{tr("LANGKAH", "STEP")} {station + 1}/{steps.length}</span></div>
             <div className="segments">{steps.map((_, i) => <i key={i} className={state(i)} />)}</div>
           </div>
-        </div>
+        </div>}
       </header>
       <div className="journey">
-        <nav className="steps" aria-label={tr(...TITLE[line])}>
+        {line && <nav className="steps" aria-label={tr(...TITLE[line])}>
           <div className="steps-in">
           <p className="steps-h">{tr(...TITLE[line])}</p>
           <ol>
@@ -73,13 +75,13 @@ export function MemberShell({ line, station, skip = [], period, actions, childre
             ))}
           </ol>
           </div>
-        </nav>
+        </nav>}
         <main className="content" ref={mainRef} tabIndex={-1} style={{ outline: "none" }}>
-          <p className="sr">{tr(`Langkah ${station + 1} dari ${steps.length}: ${name}`, `Step ${station + 1} of ${steps.length}: ${name}`)}</p>
-          <div className="screen" key={`${line}${station}`}>{children}</div>
+          {line && <p className="sr">{tr(`Langkah ${station + 1} dari ${steps.length}: ${name}`, `Step ${station + 1} of ${steps.length}: ${name}`)}</p>}
+          <div className="screen" key={`${line ?? "home"}${station}`}>{children}</div>
         </main>
       </div>
-      <p className="foot">{tr("PPI Bursa · Perhimpunan Pelajar Indonesia di Bursa, Türkiye.", "PPI Bursa · Indonesian Students' Association in Bursa, Türkiye.")}</p>
+      <p className="foot"><Emblem size={36} decorative /><span>{tr("PPI Bursa · Perhimpunan Pelajar Indonesia di Bursa, Türkiye.", "PPI Bursa · Indonesian Students' Association in Bursa, Türkiye.")}</span></p>
       {actions && <div className="actions"><div className="actions-in">{actions}</div></div>}
     </div>
   );

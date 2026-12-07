@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Icon, Mark } from "../components/Icon";
+import { Emblem } from "../components/Brand";
+import { Icon } from "../components/Icon";
 import { LangToggle, useT } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
 
@@ -11,7 +12,7 @@ function Card({ children }: { children: ReactNode }) {
   useEffect(() => { document.title = "Admin · PPI Bursa"; }, []);
   return (
     <div className="login"><div className="login-card">
-      <div className="lh"><Mark size={32} /><b>PPI Bursa</b><span className="tag plain" style={{ marginLeft: "auto", background: "var(--wine)", color: "var(--on-wine)" }}>Admin</span><span style={{ color: "var(--wine)" }}><LangToggle /></span></div>
+      <div className="lh"><Emblem size={44} decorative /><b>PPI Bursa</b><span className="tag plain" style={{ marginLeft: "auto", background: "var(--wine)", color: "var(--on-wine)" }}>Admin</span><span style={{ color: "var(--wine)" }}><LangToggle /></span></div>
       <div className="lb">{children}</div>
     </div></div>
   );

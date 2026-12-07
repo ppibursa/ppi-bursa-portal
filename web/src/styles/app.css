@@ -1,5 +1,5 @@
 /* PPI Bursa portal: tokens, base and shared controls.
-   World: "Jalur" (transit wayfinding) in PPI Bursa maroon and red. */
+   Dark reds taken from the PPI Bursa logo (#E92F34 to #C3131A) and maroon. */
 
 @font-face { font-family: "Overpass"; font-weight: 100 900; font-display: swap;
   src: url("/fonts/overpass-latin-ext.woff2") format("woff2");
@@ -22,7 +22,7 @@
   --wine-3: #7E1D30;        /* links, secondary marks */
   --on-wine: #FBF1F2;
   --on-wine-dim: #DDB4BB;
-  --accent: #B3122B;        /* the current step, focus, the one thing to look at */
+  --accent: #C3131A;        /* the logo's deep red: the current step, focus, the one thing to look at */
   --bad-ink: #A3112A;       /* rejected / error text and borders */
   --bad-tint: #FBE2E5;
   /* ground */
@@ -42,12 +42,17 @@
   --wait-tint: #FAEBEE;
   --wait-ink: #8A1F33;
   --note-tint: #F4EAEC;
+  /* success: the one place green is used, for the finish-line check (user request, 7 Dec) */
+  --go: #17A34A;
+  --go-deep: #0F7A37;
+  --go-tint: #E3F5E9;
 
   --sans: "Overpass", system-ui, sans-serif;
   --mono: "Overpass Mono", ui-monospace, monospace;
   --r: 6px;
   --r-s: 3px;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-back: cubic-bezier(.34, 1.56, .64, 1);   /* easeOutBack (easings.net): celebration only */
   --shadow: 0 1px 2px rgba(36, 9, 15, .06), 0 6px 18px -6px rgba(36, 9, 15, .16);
   --shadow-lift: 0 2px 4px rgba(36, 9, 15, .08), 0 18px 40px -12px rgba(36, 9, 15, .3);
 }
@@ -75,10 +80,18 @@ svg.i.l { width: 28px; height: 28px; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
   min-height: 48px; padding: 0 20px; border-radius: var(--r); border: 2px solid var(--wine); background: var(--wine); color: var(--on-wine);
   font-weight: 800; font-size: 16px; line-height: 1; cursor: pointer; text-decoration: none; user-select: none;
-  transition: background-color .15s, transform .12s var(--ease-out);
+  transition: background-color .15s, border-color .15s, color .15s, transform 160ms var(--ease-out);
 }
 .btn:hover { background: var(--wine-2); color: var(--on-wine); }
-.btn:active { transform: translateY(1px) scale(.99); }
+.btn:active { transform: scale(.97); }
+/* the arrow in a button leans the way it goes */
+.btn .i-arrowR, .btn .i-arrowL, .btn .i-send, .btn .i-logout { transition: transform .2s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover .i-arrowR { transform: translateX(3px); }
+  .btn:not(:disabled):hover .i-arrowL { transform: translateX(-3px); }
+  .btn:not(:disabled):hover .i-send { transform: translate(2px, -2px); }
+  .btn:not(:disabled):hover .i-logout { transform: translateX(2px); }
+}
 .btn:disabled { background: var(--ground-2); border-color: var(--rule); color: var(--ink-3); cursor: not-allowed; transform: none; }
 .btn.ghost { background: var(--paper); color: var(--wine); }
 .btn.ghost:hover { background: var(--ground-2); }
@@ -99,6 +112,9 @@ svg.i.l { width: 28px; height: 28px; }
 .field { display: grid; gap: 6px; }
 .field + .field { margin-top: 18px; }
 .label { font-weight: 700; font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.linkish { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--wine); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.linkish:hover { color: var(--accent); }
+.req { color: var(--accent); font-weight: 800; }
 .opt { font-weight: 500; color: var(--ink-3); font-size: 13px; }
 .hint { font-size: 13px; color: var(--ink-3); line-height: 1.45; }
 .input, .select, .textarea {
@@ -108,7 +124,7 @@ svg.i.l { width: 28px; height: 28px; }
 .textarea { min-height: 96px; resize: vertical; }
 .input::placeholder, .textarea::placeholder { color: #75636A; }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--ink-3); }
-.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgba(179, 18, 43, .25); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgba(195, 19, 26, .25); }
 .input.invalid, .select.invalid, .textarea.invalid { border-color: var(--bad-ink); box-shadow: 0 0 0 3px var(--bad-tint); }
 .input.big { font: 700 22px/1 var(--mono); letter-spacing: .06em; min-height: 60px; text-transform: uppercase; }
 .select { appearance: none; padding-right: 42px; cursor: pointer;
@@ -116,14 +132,17 @@ svg.i.l { width: 28px; height: 28px; }
 .err { color: var(--bad-ink); font-size: 14px; font-weight: 600; display: flex; gap: 6px; align-items: flex-start; }
 .err svg { margin-top: 2px; }
 
-.choice { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r); border: 1.5px solid var(--rule); background: var(--paper); cursor: pointer; transition: border-color .15s, background-color .15s; position: relative; }
+.choice { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r); border: 1.5px solid var(--rule); background: var(--paper); cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .2s, transform 160ms var(--ease-out); position: relative; }
+.choice:active { transform: scale(.99); }
 .choice:hover { border-color: var(--ink-3); }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
-.choice .mark { width: 22px; height: 22px; flex: none; margin-top: 1px; border-radius: 50%; border: 2.5px solid var(--wine); background: var(--paper); display: grid; place-items: center; }
-.choice .mark.sq { border-radius: var(--r-s); }
-.choice input:checked ~ .mark { background: var(--wine); box-shadow: inset 0 0 0 3px var(--paper); }
-.choice input:checked ~ .mark.sq { box-shadow: none; }
-.choice input:checked ~ .mark.sq::after { content: ""; width: 10px; height: 6px; border: 2.5px solid var(--on-wine); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+/* radio: the wine dot grows out of the paper; checkbox: the tick pops in */
+.choice .mark { width: 22px; height: 22px; flex: none; margin-top: 1px; border-radius: 50%; border: 2.5px solid var(--wine); background: var(--wine); box-shadow: inset 0 0 0 9px var(--paper); display: grid; place-items: center; transition: box-shadow .2s var(--ease-out), background-color .15s; }
+.choice .mark.sq { border-radius: var(--r-s); background: var(--paper); box-shadow: none; }
+.choice .mark.sq::after { content: ""; width: 10px; height: 6px; border: 2.5px solid var(--on-wine); border-top: 0; border-right: 0; opacity: 0; transform: rotate(-45deg) translate(1px, -1px) scale(.5); transition: opacity .12s, transform .2s var(--ease-out); }
+.choice input:checked ~ .mark { box-shadow: inset 0 0 0 3px var(--paper); }
+.choice input:checked ~ .mark.sq { background: var(--wine); box-shadow: none; }
+.choice input:checked ~ .mark.sq::after { opacity: 1; transform: rotate(-45deg) translate(1px, -1px) scale(1); }
 .choice:has(input:checked) { border-color: var(--wine); background: #fff; box-shadow: var(--shadow); }
 .choice:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 .choice b { display: block; font-size: 16px; }
@@ -177,7 +196,7 @@ svg.i.l { width: 28px; height: 28px; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 
 .lang { display: inline-flex; border: 1.5px solid currentColor; border-radius: var(--r-s); overflow: hidden; font: 800 12px/1 var(--sans); }
-.lang button { background: transparent; border: 0; padding: 6px 8px 5px; cursor: pointer; color: inherit; letter-spacing: .06em; }
+.lang button { background: transparent; border: 0; padding: 6px 8px 5px; cursor: pointer; color: inherit; letter-spacing: .06em; transition: background-color .15s, color .15s; }
 .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
 .center-load { min-height: 50vh; display: grid; place-items: center; color: var(--ink-3); }

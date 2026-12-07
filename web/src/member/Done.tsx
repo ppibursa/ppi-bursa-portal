@@ -1,7 +1,8 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { Loading, MemberShell } from "../components/MemberShell";
 import { NextStep } from "../components/NextStep";
+import { SuccessHero } from "../components/SuccessMark";
 import { api, session } from "../lib/api";
 import { fmtDate } from "../lib/format";
 import { useLang, useT } from "../lib/i18n";
@@ -11,12 +12,16 @@ export default function Done() {
   const tr = useT();
   const { lang } = useLang();
   const nav = useNavigate();
-  const loc = useLocation() as { state?: { study?: string; paid?: string } };
   const { me } = useMe();
   if (!me) return <MemberShell line="m" station={4}><Loading /></MemberShell>;
 
   const life = me.member.lifecycle !== "active";
   const pay = me.payment?.status ?? "unpaid";
+  const paid = pay === "verified" || pay === "pending";
+  // Everything the member can do this period is done: data confirmed and, for active members, a payment sent.
+  const allDone = !!me.confirmed_at && (life || paid);
+  const first = String(me.member.full_name ?? "").trim().split(/\s+/)[0] ?? "";
+
   async function out() {
     try { await api.end(); } catch { /* session may already be gone */ }
     session.clear();
@@ -24,27 +29,50 @@ export default function Done() {
   }
   const li = (cls: string, b: string, s?: string) => <li><span className={"dot " + cls} /><div><b>{b}</b>{s && <span>{s}</span>}</div></li>;
 
+  const items = <>
+    {me.confirmed_at ? li("f", tr(`Data diperiksa untuk periode ${me.period}`, `Data checked for period ${me.period}`), fmtDate(me.confirmed_at, lang))
+      : li("h", tr("Data belum dikonfirmasi", "Data not confirmed yet"), tr("Buka data Anda lagi lalu tekan Periksa ringkasan & lanjut.", "Open your data again and press Review summary & continue."))}
+    {life && li("f", me.member.lifecycle === "alumni" ? tr("Status: alumni", "Status: alumni") : tr("Status: pindah dari Bursa", "Status: moved from Bursa"), tr("Pengurus sudah diberi tahu dan akan menghubungi Anda soal iuran.", "The board has been told and will contact you about the contribution."))}
+    {!life && pay === "verified" && li("f", tr("Iuran terverifikasi", "Contribution verified"), tr("Tidak ada yang perlu dibayar lagi.", "Nothing more to pay."))}
+    {!life && pay === "pending" && li("f", tr("Bukti pembayaran terkirim", "Payment proof sent"), tr("Bendahara memverifikasi dalam ± 3 hari kerja. Anda tidak perlu melakukan apa-apa lagi.", "The treasurer verifies it within ≈ 3 working days. Nothing more for you to do."))}
+    {!life && (pay === "unpaid" || pay === "rejected") && li("h", tr("Iuran belum dibayar", "Contribution not paid yet"), tr(`Bayar dan unggah bukti sebelum ${fmtDate(me.deadline, lang)}.`, `Pay and upload the proof before ${fmtDate(me.deadline, lang)}.`))}
+  </>;
+
+  if (allDone) {
+    return (
+      <MemberShell line="m" station={4} skip={life ? [3] : []} period={me.period}
+        actions={<>
+          <button className="btn ghost" onClick={() => nav("/m/data")}>{tr("Lihat data", "View data")}</button>
+          <button className="btn" onClick={out}><Icon name="logout" />{tr("Keluar", "Sign out")}</button>
+        </>}>
+        <SuccessHero title={tr("Semua selesai!", "All done!")}>
+          <p>{first ? tr(`Terima kasih, ${first}. `, `Thank you, ${first}. `) : tr("Terima kasih. ", "Thank you. ")}
+            {tr(`Data dan iuran Anda untuk periode ${me.period} sudah tercatat.`, `Your data and contribution for ${me.period} are on record.`)}</p>
+          <span className="member-no mono">{tr("ANGGOTA NO.", "MEMBER NO.")} {String(me.member.member_no).padStart(4, "0")}</span>
+        </SuccessHero>
+        <ul className="summary go reveal">{items}</ul>
+        <NextStep>
+          {tr("Tidak ada lagi yang perlu dilakukan. Tekan ", "There's nothing more to do. Press ")}<b>{tr("Keluar", "Sign out")}</b>{tr(" jika Anda memakai ponsel atau komputer bersama. Sampai jumpa di periode berikutnya!", " if you're on a shared phone or computer. See you next period!")}
+        </NextStep>
+      </MemberShell>
+    );
+  }
+
+  const fixTo = !me.confirmed_at ? "/m/data" : "/m/bayar";
   return (
     <MemberShell line="m" station={4} skip={life ? [3] : []} period={me.period}
       actions={<>
-        <button className="btn ghost" onClick={() => nav("/m/data")}>{tr("Lihat data lagi", "View my data again")}</button>
-        <button className="btn" onClick={out}><Icon name="logout" />{tr("Keluar", "Sign out")}</button>
+        <button className="btn ghost" onClick={out} aria-label={tr("Keluar", "Sign out")}><Icon name="logout" /></button>
+        <button className="btn" onClick={() => nav(fixTo)}>
+          {!me.confirmed_at ? tr("Periksa data saya", "Check my data") : tr("Bayar iuran sekarang", "Pay the contribution now")}<Icon name="arrowR" />
+        </button>
       </>}>
-      <h1>{tr("Selesai. Terima kasih!", "Done. Thank you!")}</h1>
-      <div className="terminus gap-l"><span className="ring"><Icon name="check" size="l" /></span><div>
-        <b>{tr("Anda sampai di stasiun terakhir", "You've reached the last station")}</b><br />
-        <span className="hint">{tr(`Anggota No. ${me.member.member_no}`, `Member No. ${me.member.member_no}`)}</span></div></div>
-      <ul className="summary gap">
-        {me.confirmed_at ? li("f", tr(`Data diperiksa untuk periode ${me.period}`, `Data checked for period ${me.period}`), fmtDate(me.confirmed_at, lang))
-          : li("h", tr("Data belum dikonfirmasi", "Data not confirmed yet"), tr("Buka Lihat data lagi lalu tekan Semua benar.", "Open View my data again and press All correct."))}
-        {life && li("w", me.member.lifecycle === "alumni" ? tr("Status: alumni", "Status: alumni") : tr("Status: pindah dari Bursa", "Status: moved from Bursa"), tr("Pengurus sudah diberi tahu dan akan menghubungi Anda soal iuran.", "The board has been told and will contact you about the contribution."))}
-        {!life && pay === "verified" && li("f", tr("Iuran terverifikasi", "Contribution verified"), me.reference_code)}
-        {!life && pay === "pending" && li("w", tr("Pembayaran menunggu verifikasi", "Payment awaiting verification"), me.reference_code)}
-        {!life && (pay === "unpaid" || pay === "rejected") && li("h", tr("Iuran belum dibayar", "Contribution not paid yet"), tr(`Bayar sebelum ${fmtDate(me.deadline, lang)} dengan kode ${me.reference_code}.`, `Pay before ${fmtDate(me.deadline, lang)} using code ${me.reference_code}.`))}
-        {loc.state?.paid === "later" && !life && li("h", tr("Anda memilih bayar nanti", "You chose to pay later"), tr("Masuk lagi kapan saja untuk mengunggah bukti.", "Sign in again any time to upload the proof."))}
-      </ul>
+      <h1>{tr("Hampir selesai", "Almost done")}</h1>
+      <p className="lede">{tr("Masih ada satu langkah lagi sebelum semuanya beres.", "One more step before everything is sorted.")}</p>
+      <ul className="summary gap-l">{items}</ul>
       <NextStep>
-        {tr("Tekan ", "Press ")}<b>{tr("Keluar", "Sign out")}</b>{tr(" jika Anda memakai ponsel atau komputer bersama. Data Anda bisa diperbarui lagi kapan saja dengan nomor paspor atau TC Kimlik.", " if you're on a shared phone or computer. You can update your data again any time with your passport or TC Kimlik number.")}
+        {tr("Tekan ", "Press ")}<b>{!me.confirmed_at ? tr("Periksa data saya", "Check my data") : tr("Bayar iuran sekarang", "Pay the contribution now")}</b>
+        {tr(" untuk menyelesaikan langkah yang tersisa. Anda juga bisa keluar dan kembali lagi nanti dengan nomor paspor atau TC Kimlik.", " to finish the step that's left. You can also sign out and come back later with your passport or TC Kimlik number.")}
       </NextStep>
     </MemberShell>
   );

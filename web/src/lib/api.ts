@@ -41,7 +41,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) {
     const known = ["session_expired", "invalid_tc", "invalid_passport", "identifier_taken", "invalid_email", "name_required",
-      "missing_fields", "identifier_required", "certificate_required", "invalid_method", "invalid_file", "invalid_status",
+      "missing_fields", "identifier_required", "certificate_required", "proof_required", "invalid_method", "invalid_file", "invalid_status",
       "not_admin", "not_pending"];
     const code = known.find((k) => error.message?.includes(k)) ?? "network";
     if (code === "session_expired") session.clear();
@@ -112,6 +112,7 @@ export function errorText(code: string, lang: "id" | "en"): string {
     missing_fields: ["Masih ada kolom wajib yang kosong.", "Some required fields are empty."],
     identifier_required: ["Isi nomor paspor atau nomor TC Kimlik.", "Enter a passport or TC Kimlik number."],
     certificate_required: ["Unggah surat keterangan mahasiswa dulu.", "Upload your student certificate first."],
+    proof_required: ["Unggah bukti transfer iuran dulu.", "Upload your contribution transfer proof first."],
     invalid_type: ["Berkas harus PDF, JPG, atau PNG.", "The file must be a PDF, JPG or PNG."],
     too_large: ["Berkas terlalu besar (maksimal 2 MB).", "The file is too large (2 MB max)."],
     upload_failed: ["Unggahan gagal. Periksa koneksi lalu coba lagi.", "Upload failed. Check your connection and try again."],

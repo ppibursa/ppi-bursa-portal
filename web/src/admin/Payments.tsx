@@ -93,7 +93,7 @@ export default function Payments() {
               {sel.status === "pending" ? (
                 <>
                   <div className="choices">
-                    {([["ref", tr("Kode referensi ada di berita transfer", "Reference code is in the transfer note")], ["amount", tr("Jumlah sesuai", "Amount matches")], ["funds", tr("Dana sudah masuk di mutasi rekening", "Funds appear on the statement")]] as const).map(([k, l]) => (
+                    {([["ref", tr("Nama pengirim di bukti sesuai anggota", "Sender name on the proof matches the member")], ["amount", tr("Jumlah sesuai", "Amount matches")], ["funds", tr("Dana sudah masuk di mutasi rekening", "Funds appear on the statement")]] as const).map(([k, l]) => (
                       <label className="choice" key={k}><input type="checkbox" checked={!!checks[k]} onChange={(e) => setChecks({ ...checks, [k]: e.target.checked })} /><span className="mark sq" /><span><b style={{ fontSize: 14 }}>{l}</b></span></label>
                     ))}
                   </div>

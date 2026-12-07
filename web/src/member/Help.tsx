@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { MemberShell } from "../components/MemberShell";
 import { NextStep } from "../components/NextStep";
+import { SuccessHero } from "../components/SuccessMark";
 import { ApiError, api, errorText } from "../lib/api";
 import { useLang, useT } from "../lib/i18n";
 
@@ -37,7 +38,9 @@ export default function Help({ notFound }: { notFound?: boolean }) {
   return (
     <MemberShell line="a" station={0}
       actions={<>
-        <button className="btn ghost" onClick={() => nav("/")}>{tr("Coba nomor lain", "Try another number")}</button>
+        {notFound
+          ? <button className="btn ghost" onClick={() => nav("/masuk")}>{tr("Coba nomor lain", "Try another number")}</button>
+          : <button className="btn ghost" onClick={() => nav("/")} aria-label={tr("Kembali", "Back")}><Icon name="arrowL" /></button>}
         <button className={"btn" + (busy ? " loading" : "")} onClick={send}><Icon name="send" />{tr("Kirim ke pengurus", "Send to the board")}</button>
       </>}>
       {notFound ? (
@@ -86,11 +89,9 @@ export function HelpSent() {
   const loc = useLocation() as { state?: { contact?: string } };
   return (
     <MemberShell line="a" station={1} actions={<button className="btn ghost" onClick={() => nav("/")}>{tr("Kembali ke halaman awal", "Back to the start")}</button>}>
-      <h1>{tr("Terkirim ke pengurus", "Sent to the board")}</h1>
-      <div className="terminus gap-l"><span className="ring"><Icon name="check" size="l" /></span><div>
-        <b>{tr("Pengurus akan menghubungi Anda", "The board will contact you")}</b><br />
-        <span className="hint">{tr("Lewat ", "Via ")}<span className="mono">{loc.state?.contact ?? "WhatsApp"}</span></span>
-      </div></div>
+      <SuccessHero title={tr("Terkirim ke pengurus!", "Sent to the board!")} size={112}>
+        <p>{tr("Pengurus akan menghubungi Anda lewat ", "The board will contact you via ")}<span className="mono">{loc.state?.contact ?? "WhatsApp"}</span>.</p>
+      </SuccessHero>
       <NextStep>{tr("Tunggu pesan dari pengurus. Jika dalam 3 hari belum ada kabar, hubungi sekretaris PPI Bursa di grup WhatsApp angkatan Anda.", "Wait for a message from the board. If you hear nothing within 3 days, message the PPI Bursa secretary in your cohort's WhatsApp group.")}</NextStep>
     </MemberShell>
   );

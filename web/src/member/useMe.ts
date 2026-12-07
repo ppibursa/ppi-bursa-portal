@@ -9,12 +9,12 @@ export function useMe() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!session.get()) { nav("/", { replace: true, state: { expired: true } }); return; }
+    if (!session.get()) { nav("/masuk", { replace: true, state: { expired: true } }); return; }
     try {
       setMe(await api.me());
     } catch (e) {
       const code = e instanceof ApiError ? e.code : "network";
-      if (code === "session_expired") nav("/", { replace: true, state: { expired: true } });
+      if (code === "session_expired") nav("/masuk", { replace: true, state: { expired: true } });
       else setError(code);
     }
   }, [nav]);

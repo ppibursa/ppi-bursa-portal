@@ -33,7 +33,7 @@ export function Upload({ label, desc, required, opts, value, onChange, error }: 
   const t = (id: string, en: string) => (lang === "en" ? en : id);
   return (
     <div className="field">
-      <span className="label">{label} <span className={"tag plain" + (required ? " wait" : "")}>{required ? t("Wajib", "Required") : t("Opsional", "Optional")}</span></span>
+      <span className="label"><span>{label}{required && <span className="req" aria-hidden="true"> *</span>}</span> <span className={"tag plain" + (required ? " wait" : "")}>{required ? t("Wajib", "Required") : t("Opsional", "Optional")}</span></span>
       {desc && <span className="hint">{desc}</span>}
       {busy ? (
         <div className="filecard busy"><div className="spinner" /><div className="meta"><b>{busy}</b><span>{t("Mengompres dan mengunggah…", "Compressing and uploading…")}</span></div></div>

@@ -46,17 +46,7 @@ const P: Record<string, string> = {
 };
 
 export function Icon({ name, size }: { name: string; size?: "s" | "l" }) {
-  return <svg className={"i " + (size ?? "")} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: P[name] ?? "" }} />;
+  return <svg className={`i i-${name} ${size ?? ""}`} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: P[name] ?? "" }} />;
 }
 
 /** PPI Bursa mark: a dark-red tile with a "P" monogram and a single crimson dot. */
-export function Mark({ size = 30 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="#7E1D30" />
-      <rect x="1.75" y="1.75" width="28.5" height="28.5" rx="7.25" fill="none" stroke="#FBF1F2" strokeOpacity=".28" strokeWidth="1.5" />
-      <path fillRule="evenodd" fill="#FBF1F2" d="M10 7.5h7.2a6 6 0 0 1 0 12H14.4V24.5H10zM14.4 11.4h2.6a2.1 2.1 0 0 1 0 4.2h-2.6z" />
-      <circle cx="22.5" cy="23" r="2.4" fill="#E2475C" />
-    </svg>
-  );
-}

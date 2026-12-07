@@ -31,7 +31,7 @@ function Inner({ info, signOut }: { info: AdminInfo; signOut: () => void }) {
     "": [tr("Dasbor", "Dashboard"), tr("Dihitung langsung dari database", "Computed live from the database")],
     notifikasi: [tr("Notifikasi", "Notifications"), tr("Nomor tidak ditemukan, pendaftaran, pembayaran, dan perubahan penting", "Numbers not found, registrations, payments and important changes")],
     pendaftaran: [tr("Pendaftaran", "Registrations"), tr("Setujui atau tolak anggota baru", "Approve or reject new members")],
-    pembayaran: [tr("Pembayaran", "Payments"), tr("Cocokkan kode referensi dengan mutasi rekening", "Match reference codes against the bank statement")],
+    pembayaran: [tr("Pembayaran", "Payments"), tr("Cocokkan bukti transfer dengan mutasi rekening", "Match transfer proofs against the bank statement")],
     "status-cek": [tr("Status cek data", "Data check status"), tr("Siapa yang sudah dan belum mengecek data periode ini", "Who has and hasn't checked their data this period")],
     anggota: [tr("Anggota", "Members"), tr("Semua data bisa diubah; setiap perubahan tercatat", "Every field is editable; every change is logged")],
     periode: [tr("Pergantian periode", "Period rollover"), tr("Sekali setahun", "Once a year")],

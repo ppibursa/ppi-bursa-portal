@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { FieldInput } from "../components/FieldInput";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
+import { canonicalStudy, cascade } from "../lib/catalog";
 import { FIELDS, GROUPS, LIFECYCLE, fieldLabel, recordValue } from "../lib/fields";
 import { fmtDateTime, fromDMY, toDMY } from "../lib/format";
 import { useLang, useT } from "../lib/i18n";
@@ -61,10 +62,11 @@ function MemberDrawer({ id, prefill, onClose, onSaved }: { id: string | null; pr
   }, [id]);
 
   async function save() {
+    const src = canonicalStudy(form, inst);   // "IIBF" → full faculty name, etc.
     const changes: Record<string, string | null> = {};
     const e: Record<string, string> = {};
     for (const f of FIELDS) {
-      const v = (form[f.key] ?? "").trim();
+      const v = (src[f.key] ?? "").trim();
       if (f.type === "identifier") {
         if (!v) continue;
         const n = v.toUpperCase().replace(/[^0-9A-Z]/g, "");
@@ -82,12 +84,12 @@ function MemberDrawer({ id, prefill, onClose, onSaved }: { id: string | null; pr
       if (f.key === "full_name" && !v) { e[f.key] = tr("Wajib diisi.", "Required."); continue; }
       if (v !== recordValue(rec ?? {}, f.key)) changes[f.key] = v;
     }
-    for (const k of extra) { const v = (form[k] ?? "").trim(); if (v !== (rec?.[k] == null ? "" : String(rec[k]))) changes[k] = v; }
+    for (const k of extra) { const v = (src[k] ?? "").trim(); if (v !== (rec?.[k] == null ? "" : String(rec[k]))) changes[k] = v; }
     setErrs(e);
     if (Object.keys(e).length) return;
     setBusy(true);
     const res = id ? await supabase.rpc("admin_update_member", { p_id: id, p_changes: changes })
-      : await supabase.rpc("admin_create_member", { p_data: { ...changes, full_name: form.full_name } });
+      : await supabase.rpc("admin_create_member", { p_data: { ...changes, full_name: src.full_name } });
     setBusy(false);
     if (res.error) {
       const m = res.error.message;
@@ -107,12 +109,18 @@ function MemberDrawer({ id, prefill, onClose, onSaved }: { id: string | null; pr
     setLink(portalLink((data as { token: string }).token));
   }
   async function remove() {
+    // Collect the member's uploads first: deleting the member cascades the file rows, not the objects in storage.
+    const { data: files } = await supabase.from("member_files").select("storage_path").eq("member_id", id!);
     const { error } = await supabase.from("members").delete().eq("id", id!);
     if (error) { toast(error.message, "alert", true); return; }
-    toast(tr("Anggota dihapus", "Member deleted"), "trash"); onSaved(); onClose();
+    const paths = (files ?? []).map((f: { storage_path: string }) => f.storage_path);
+    const gone = paths.length ? await supabase.storage.from("files").remove(paths) : { error: null };
+    if (gone.error) toast(tr("Anggota dihapus, tapi berkasnya belum terhapus dari penyimpanan.", "Member deleted, but their files are still in storage."), "alert", true);
+    else toast(tr("Anggota dihapus", "Member deleted"), "trash");
+    onSaved(); onClose();
   }
 
-  const set = (k: string, v: string) => setForm({ ...form, [k]: v });
+  const set = (k: string, v: string) => setForm(cascade(form, k, v, inst));
   const fl = (k: string) => fieldLabel(k, lang);
   return (
     <>
@@ -156,7 +164,7 @@ function MemberDrawer({ id, prefill, onClose, onSaved }: { id: string | null; pr
                 <div className="form-grid" style={{ marginTop: 12 }}>
                   {FIELDS.filter((f) => f.group === g.key).map((f) => (
                     <div key={f.key} className={f.type === "area" ? "full" : ""}>
-                      <FieldInput f={f} value={form[f.key] ?? ""} onChange={(v) => set(f.key, v)} error={errs[f.key]} institutions={inst}
+                      <FieldInput f={f} value={form[f.key] ?? ""} onChange={(v) => set(f.key, v)} error={errs[f.key]} institutions={inst} values={form}
                         current={f.type === "identifier" && id ? recordValue(rec, f.key) : undefined} required={f.key === "full_name"} />
                     </div>
                   ))}

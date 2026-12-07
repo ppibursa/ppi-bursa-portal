@@ -3,7 +3,7 @@
 .shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
 .side { background: var(--wine); color: var(--on-wine); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; overflow-y: auto; }
 .side .brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px; border-bottom: 1px solid rgba(255,255,255,.1); }
-.side .brand b { font-size: 19px; font-weight: 800; line-height: 1; padding-top: 3px; }
+.side .brand .logo { display: block; }
 .side .brand .tag { margin-left: auto; background: var(--wine-3); color: var(--on-wine); }
 .side nav { padding: 10px 10px 16px; display: grid; gap: 2px; }
 .side h3 { font: 800 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--on-wine-dim); padding: 16px 10px 8px; }

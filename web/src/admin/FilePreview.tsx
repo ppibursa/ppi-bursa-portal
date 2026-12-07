@@ -6,8 +6,8 @@ import { signedUrl } from "./util";
 export type FileRow = { id: string; kind: string; storage_path: string | null; legacy_url: string | null; mime: string | null; size_bytes: number | null; uploaded_at: string };
 
 const KIND: Record<string, [string, string]> = {
-  student_card: ["Öğrenci Belgesi", "Student certificate"],
-  payment_proof: ["Bukti transfer", "Transfer proof"],
+  student_card: ["Kartu Pelajar / Öğrenci Belgesi", "Student card / Öğrenci Belgesi"],
+  payment_proof: ["Bukti Transfer/Dekont", "Transfer proof (dekont)"],
   diploma: ["Ijazah", "Diploma"],
 };
 

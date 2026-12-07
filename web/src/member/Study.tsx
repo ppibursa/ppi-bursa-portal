@@ -67,7 +67,7 @@ export default function Study() {
         <section className="fsec">
           {hasCert && !cert ? <div className="notice ok"><Icon name="check" /><span>{tr("Surat keterangan mahasiswa periode ini sudah ada. Unggah lagi hanya jika ada yang baru.", "This period's student certificate is already on file. Upload again only if you have a newer one.")}</span></div> : null}
           <div className={hasCert ? "gap" : ""}>
-            <Upload label={tr("Surat keterangan mahasiswa (Öğrenci Belgesi)", "Student certificate (Öğrenci Belgesi)")}
+            <Upload label={tr("Kartu Pelajar / Öğrenci Belgesi", "Student card / Öğrenci Belgesi")}
               desc={tr("Unduh dari e-Devlet atau bagian kemahasiswaan kampus. Dokumen bertanggal tahun ini.", "Download it from e-Devlet or your student affairs office. It must be dated this year.")}
               required={certRequired} opts={{ scope: "member", kind: "student_card" }} value={cert} onChange={setCert} />
           </div>
@@ -104,7 +104,7 @@ export default function Study() {
       {err && <div className="notice bad gap" role="alert"><Icon name="alert" /><span>{err}</span></div>}
       <NextStep>
         {status === "still"
-          ? tr("Setelah ini Anda melihat rekening tujuan dan kode referensi iuran khusus untuk Anda.", "Next you'll see the bank account and your personal contribution reference code.")
+          ? tr("Setelah ini Anda melihat rekening tujuan iuran dan mengunggah bukti transfer.", "Next you'll see the bank accounts and upload your transfer proof.")
           : tr("Status Anda langsung berubah dan pengurus diberi tahu. Iuran untuk alumni dan anggota yang pindah diputuskan pengurus, jadi langkah pembayaran dilewati.", "Your status changes straight away and the board is notified. The board decides on contributions for alumni and members who moved, so the payment step is skipped.")}
       </NextStep>
     </MemberShell>

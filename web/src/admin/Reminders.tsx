@@ -23,8 +23,8 @@ export default function Reminders() {
   const emails = list.map((m) => m.email).filter(Boolean) as string[];
   const subject = tr(`Pengingat: cek data & iuran PPI Bursa ${cfg?.current_period}`, `Reminder: PPI Bursa data check & contribution ${cfg?.current_period}`);
   const body = tr(
-    `Halo teman-teman PPI Bursa,\n\nData keanggotaan untuk periode ${cfg?.current_period} belum dikonfirmasi atau iuran belum dibayar. Butuh kurang dari 3 menit:\n1. Buka ${portal}\n2. Masukkan nomor paspor atau TC Kimlik\n3. Periksa data, lalu bayar iuran dengan kode referensi Anda.\n\nBatas pembayaran: ${cfg ? fmtDate(cfg.deadline, "id") : ""}.\n\nSalam,\nPengurus PPI Bursa`,
-    `Hello PPI Bursa members,\n\nYour membership data for period ${cfg?.current_period} isn't confirmed yet, or the contribution isn't paid. It takes under 3 minutes:\n1. Open ${portal}\n2. Enter your passport or TC Kimlik number\n3. Check your data, then pay with your reference code.\n\nDeadline: ${cfg ? fmtDate(cfg.deadline, "en") : ""}.\n\nRegards,\nThe PPI Bursa board`);
+    `Halo teman-teman PPI Bursa,\n\nData keanggotaan untuk periode ${cfg?.current_period} belum dikonfirmasi atau iuran belum dibayar. Butuh kurang dari 3 menit:\n1. Buka ${portal}\n2. Masukkan nomor paspor atau TC Kimlik\n3. Periksa data, lalu bayar iuran dan unggah buktinya.\n\nBatas pembayaran: ${cfg ? fmtDate(cfg.deadline, "id") : ""}.\n\nSalam,\nPengurus PPI Bursa`,
+    `Hello PPI Bursa members,\n\nYour membership data for period ${cfg?.current_period} isn't confirmed yet, or the contribution isn't paid. It takes under 3 minutes:\n1. Open ${portal}\n2. Enter your passport or TC Kimlik number\n3. Check your data, then pay and upload the proof.\n\nDeadline: ${cfg ? fmtDate(cfg.deadline, "en") : ""}.\n\nRegards,\nThe PPI Bursa board`);
   const copy = (s: string, msg: string) => { navigator.clipboard?.writeText(s); toast(msg, "copy"); };
 
   return (

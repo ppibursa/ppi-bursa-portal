@@ -3,7 +3,7 @@ import type { Lang } from "./i18n";
 
 export type Bi = { id: string; en: string };
 export type Opt = { v: string; l: Bi };
-export type FieldType = "text" | "area" | "date" | "select" | "email" | "tel" | "year" | "identifier" | "institution";
+export type FieldType = "text" | "area" | "date" | "select" | "email" | "tel" | "year" | "identifier" | "institution" | "faculty" | "department";
 export type Group = "identity" | "contact" | "address" | "study" | "other";
 
 export type FieldDef = {
@@ -28,7 +28,7 @@ export const GROUPS: { key: Group; label: Bi }[] = [
 ];
 
 export const GENDER: Opt[] = [
-  { v: "male", l: { id: "Laki-laki", en: "Male" } },
+  { v: "male", l: { id: "Laki-Laki", en: "Male" } },
   { v: "female", l: { id: "Perempuan", en: "Female" } },
 ];
 export const RELIGION: Opt[] = [
@@ -71,29 +71,31 @@ export const LIFECYCLE: Opt[] = [
   { v: "left", l: { id: "Pindah / keluar", en: "Moved / left" } },
 ];
 
+// Wording, order and required (starred) questions follow the "Update Database PPI Bursa 2026" Google Form.
+// Optional: TC Kimlik (not starred in the form), second phone, other institution, allergies.
 export const FIELDS: FieldDef[] = [
-  { key: "full_name", group: "identity", type: "text", label: { id: "Nama lengkap", en: "Full name" }, hint: { id: "Sesuai paspor.", en: "As in your passport." }, important: true, notifies: true, required: true },
-  { key: "gender", group: "identity", type: "select", opts: GENDER, label: { id: "Jenis kelamin", en: "Gender" }, required: true },
-  { key: "birth_city", group: "identity", type: "text", label: { id: "Kota kelahiran", en: "City of birth" }, required: true },
-  { key: "birth_date", group: "identity", type: "date", label: { id: "Tanggal lahir", en: "Date of birth" }, important: true, notifies: true, required: true },
-  { key: "religion", group: "identity", type: "select", opts: RELIGION, label: { id: "Agama", en: "Religion" }, sensitive: true },
-  { key: "passport", group: "identity", type: "identifier", label: { id: "Nomor paspor", en: "Passport number" }, hint: { id: "Satu huruf dan 7 angka, misalnya B1234567.", en: "One letter and 7 digits, e.g. B1234567." }, important: true, notifies: true },
-  { key: "tc_kimlik", group: "identity", type: "identifier", label: { id: "Nomor TC Kimlik", en: "TC Kimlik number" }, hint: { id: "11 angka dari kartu ikamet (izin tinggal).", en: "11 digits from your residence permit card." }, important: true, notifies: true },
-  { key: "email", group: "contact", type: "email", label: { id: "Email", en: "Email" }, important: true, notifies: true, required: true },
-  { key: "whatsapp", group: "contact", type: "tel", label: { id: "WhatsApp", en: "WhatsApp" }, hint: { id: "Dengan kode negara, misalnya +90 532 123 45 67.", en: "With country code, e.g. +90 532 123 45 67." }, important: true, notifies: true, required: true },
-  { key: "phone2", group: "contact", type: "tel", label: { id: "Nomor HP ke-2", en: "Second phone" } },
-  { key: "address_tr", group: "address", type: "area", label: { id: "Alamat lengkap di Turki", en: "Full address in Türkiye" }, important: true, required: true },
-  { key: "address_id", group: "address", type: "area", label: { id: "Alamat lengkap di Indonesia", en: "Full address in Indonesia" } },
-  { key: "institution_id", group: "study", type: "institution", label: { id: "Institusi pendidikan", en: "Institution" }, required: true },
-  { key: "institution_other", group: "study", type: "text", label: { id: "Institusi lain (jika tidak ada di daftar)", en: "Other institution (if not listed)" } },
-  { key: "faculty", group: "study", type: "text", label: { id: "Fakultas", en: "Faculty" }, required: true },
-  { key: "department", group: "study", type: "text", label: { id: "Jurusan", en: "Department" }, required: true },
-  { key: "education_level", group: "study", type: "select", opts: LEVELS, label: { id: "Jenjang pendidikan", en: "Level of study" }, required: true },
-  { key: "arrival_year", group: "study", type: "year", label: { id: "Tahun kedatangan ke Turki", en: "Year you arrived in Türkiye" }, required: true },
-  { key: "arrival_route", group: "study", type: "select", opts: ROUTES, label: { id: "Jalur kedatangan", en: "Arrival route" }, required: true },
-  { key: "blood_type", group: "other", type: "select", opts: BLOOD, label: { id: "Golongan darah", en: "Blood type" }, sensitive: true },
+  { key: "full_name", group: "identity", type: "text", label: { id: "Nama Lengkap", en: "Full name" }, hint: { id: "Contoh: Aulia Pratama Islah. Sesuai paspor.", en: "Example: Aulia Pratama Islah. As in your passport." }, important: true, notifies: true, required: true },
+  { key: "gender", group: "identity", type: "select", opts: GENDER, label: { id: "Jenis Kelamin", en: "Gender" }, required: true },
+  { key: "birth_date", group: "identity", type: "date", label: { id: "Tanggal Kelahiran", en: "Date of birth" }, hint: { id: "Contoh: 1 Desember 2000 → 01/12/2000 (hari/bulan/tahun).", en: "Example: 1 December 2000 → 01/12/2000 (day/month/year)." }, important: true, notifies: true, required: true },
+  { key: "religion", group: "identity", type: "select", opts: RELIGION, label: { id: "Agama", en: "Religion" }, hint: { id: "Contoh: Islam", en: "Example: Islam" }, sensitive: true, required: true },
+  { key: "birth_city", group: "identity", type: "text", label: { id: "Kota Kelahiran", en: "City of birth" }, hint: { id: "Contoh: Jakarta", en: "Example: Jakarta" }, required: true },
+  { key: "tc_kimlik", group: "identity", type: "identifier", label: { id: "Nomor TC KIMLIK", en: "TC Kimlik number" }, hint: { id: "Contoh: 9xxxxxxxxxx (11 angka dari kartu ikamet). Kosongkan jika belum ada.", en: "Example: 9xxxxxxxxxx (11 digits from your residence permit). Leave empty if you don't have one yet." }, important: true, notifies: true },
+  { key: "passport", group: "identity", type: "identifier", label: { id: "Nomor Passport", en: "Passport number" }, hint: { id: "Contoh: A12345678", en: "Example: A12345678" }, important: true, notifies: true, required: true },
+  { key: "email", group: "contact", type: "email", label: { id: "Email Anggota", en: "Member email" }, important: true, notifies: true, required: true },
+  { key: "whatsapp", group: "contact", type: "tel", label: { id: "Nomor Whatsapp Aktif", en: "Active WhatsApp number" }, hint: { id: "Dengan kode negara, contoh: +90 532 123 45 67.", en: "With country code, e.g. +90 532 123 45 67." }, important: true, notifies: true, required: true },
+  { key: "phone2", group: "contact", type: "tel", label: { id: "Nomor HP ke-2", en: "Second phone number" } },
+  { key: "address_id", group: "address", type: "area", label: { id: "Alamat Lengkap di Indonesia", en: "Full address in Indonesia" }, required: true },
+  { key: "address_tr", group: "address", type: "area", label: { id: "Alamat Lengkap di Turki", en: "Full address in Türkiye" }, important: true, required: true },
+  { key: "arrival_year", group: "study", type: "year", label: { id: "Tahun Kedatangan", en: "Year you arrived in Türkiye" }, required: true },
+  { key: "institution_id", group: "study", type: "institution", label: { id: "Institusi Pendidikan", en: "Institution" }, required: true },
+  { key: "institution_other", group: "study", type: "text", label: { id: "Institusi lain (jika tidak ada di daftar)", en: "Other institution (if not listed)" }, hint: { id: "Isi hanya jika institusi Anda tidak ada di daftar di atas.", en: "Only if your institution is not in the list above." } },
+  { key: "faculty", group: "study", type: "faculty", label: { id: "Fakultas", en: "Faculty" }, hint: { id: "Pilih dari daftar (A–Z). Tidak ada? Pilih Lainnya lalu tulis sendiri.", en: "Pick from the A–Z list. Not there? Choose Other and type it." }, required: true },
+  { key: "department", group: "study", type: "department", label: { id: "Jurusan", en: "Department" }, hint: { id: "Pilih dari daftar (A–Z). Tidak ada? Pilih Lainnya lalu tulis sendiri.", en: "Pick from the A–Z list. Not there? Choose Other and type it." }, required: true },
+  { key: "education_level", group: "study", type: "select", opts: LEVELS, label: { id: "Jenjang pendidikan yang sedang ditempuh?", en: "Which level are you studying at?" }, required: true },
+  { key: "arrival_route", group: "study", type: "select", opts: ROUTES, label: { id: "Jalur Kedatangan ke Turki", en: "How did you come to Türkiye?" }, required: true },
+  { key: "blood_type", group: "other", type: "select", opts: BLOOD, label: { id: "Golongan Darah Anggota?", en: "Your blood type?" }, sensitive: true, required: true },
   { key: "allergies", group: "other", type: "text", label: { id: "Alergi", en: "Allergies" }, sensitive: true },
-  { key: "kemlu_reported", group: "other", type: "select", opts: KEMLU, label: { id: "Sudah lapor diri di Peduli WNI?", en: "Reported to Peduli WNI?" }, required: true },
+  { key: "kemlu_reported", group: "other", type: "select", opts: KEMLU, label: { id: "Apakah Anda sudah melaporkan diri ke peduliwni.kemlu.go.id?", en: "Have you reported yourself at peduliwni.kemlu.go.id?" }, required: true },
 ];
 
 export const FIELD_BY_KEY = Object.fromEntries(FIELDS.map((f) => [f.key, f]));
@@ -137,5 +139,33 @@ export function displayValue(rec: Record<string, any>, f: FieldDef, lang: Lang, 
     const [y, m, d] = v.slice(0, 10).split("-");
     return `${d}/${m}/${y}`;
   }
+  return f.opts ? optLabel(f.opts, v, lang) : v;
+}
+
+/** Is a required field answered? Identifiers count as answered when one is already on file;
+ *  the institution counts when either the list or the "other" box is filled. */
+export function isAnswered(f: FieldDef, values: Record<string, string>, onFile?: Record<string, any>): boolean {
+  const v = (values[f.key] ?? "").trim();
+  if (f.type === "identifier") return !!v || (!!onFile && !!recordValue(onFile, f.key));
+  if (f.type === "institution") return !!v || !!(values.institution_other ?? "").trim();
+  return !!v;
+}
+
+export function missingRequired(values: Record<string, string>, onFile?: Record<string, any>): FieldDef[] {
+  return FIELDS.filter((f) => f.required && !isAnswered(f, values, onFile));
+}
+
+/** How a form value reads in the confirmation summary. */
+export function formDisplay(f: FieldDef, values: Record<string, string>, lang: Lang,
+  institutions: { id: string; name: string }[], onFile?: Record<string, any>): string {
+  const v = (values[f.key] ?? "").trim();
+  if (f.type === "identifier") {
+    const n = v.toUpperCase().replace(/[^0-9A-Z]/g, "");
+    if (n) return "•••• " + n.slice(-4);
+    const old = onFile ? recordValue(onFile, f.key) : "";
+    return old ? "•••• " + old : "";
+  }
+  if (!v) return "";
+  if (f.type === "institution") return institutions.find((i) => i.id === v)?.name ?? "";
   return f.opts ? optLabel(f.opts, v, lang) : v;
 }

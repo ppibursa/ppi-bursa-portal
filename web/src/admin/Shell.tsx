@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Icon, Mark } from "../components/Icon";
+import { Lockup } from "../components/Brand";
+import { Icon } from "../components/Icon";
 import { LangToggle, useT } from "../lib/i18n";
 import { supabase } from "../lib/supabase";
 import type { AdminInfo } from "./Gate";
@@ -36,7 +37,7 @@ export function AdminShell({ info, signOut, title, sub, period, counts, children
   return (
     <div className={"shell" + (open ? " nav-open" : "")}>
       <aside className="side">
-        <div className="brand"><Mark /><b>PPI Bursa</b><span className="tag plain">Admin</span></div>
+        <div className="brand"><Lockup height={56} /><span className="tag plain">Admin</span></div>
         <nav aria-label="Admin">
           <h3>{tr("Kerja harian", "Daily work")}</h3>
           {item("/admin", "grid", tr("Dasbor", "Dashboard"))}
