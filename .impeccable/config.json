@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-07T12:12:42.556Z",
+        "reason": "user confirmed: picked Plus Jakarta Sans in the font question (7 Dec 2026) for readability and its Jakarta origin"
+      }
+    ]
+  }
+}

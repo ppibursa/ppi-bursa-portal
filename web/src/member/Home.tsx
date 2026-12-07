@@ -46,7 +46,6 @@ export default function Home() {
   return (
     <MemberShell>
       {loc.state?.bye && <div className="notice ok home-notice"><Icon name="check" /><span>{tr("Anda sudah keluar. Sampai jumpa di periode berikutnya!", "You're signed out. See you next period!")}</span></div>}
-      <p className="eyebrow">{tr("Portal anggota PPI Bursa", "PPI Bursa member portal")}</p>
       <h1>{tr("Apa yang ingin Anda lakukan?", "What would you like to do?")}</h1>
       <p className="lede">{tr("Pilih satu jalur. Setiap jalur memandu Anda langkah demi langkah sampai selesai.", "Pick one path. Each one guides you step by step until you're done.")}</p>
 
@@ -56,7 +55,6 @@ export default function Home() {
             <span className="path-top">
               <span className="path-ic" aria-hidden="true"><Icon name={p.icon} /></span>
               <span className="path-k">{tr(...p.k)}</span>
-              <span className="path-n mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             </span>
             <b className="path-t">{tr(...p.t)}</b>
             <span className="path-d">{tr(...p.d)}</span>
