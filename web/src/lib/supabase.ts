@@ -9,7 +9,7 @@ if (!url || !key) {
 }
 
 /** One client. Members never sign in: they call security-definer RPCs with a session token.
- *  Admins sign in with Supabase Auth (email + password + TOTP) and read through RLS. */
+ *  Admins sign in with Supabase Auth (email + password) and read through RLS. */
 export const supabase = createClient(url, key, {
   auth: { persistSession: true, storageKey: "ppi-bursa-admin", autoRefreshToken: true },
 });

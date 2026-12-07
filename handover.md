@@ -41,7 +41,7 @@ Last updated: 6 December 2026 (logo, form wording, payment details).
 | 7 Dec | **No "Bayar nanti"**: the transfer proof is required to submit a payment. |
 | 7 Dec | **Registration requires payment too**: the files step always shows the account and a required dekont upload (no "Saya sudah transfer" checkbox); submit stays locked until card + proof are uploaded. Server side, migration `20261207090000_register_requires_payment.sql` makes `portal_register` raise `invalid_method` (no active method) / `proof_required` (no `registrations/<draft>/payment_proof/` file) and always stores `pay_now: true`. |
 | 7 Dec | **Deleting a member also removes their uploads**: `admin/Members.tsx` reads the member's `member_files` paths, deletes the member (rows cascade), then removes the objects through the Storage API (SQL deletes on `storage.objects` are blocked). |
-| 7 Dec | **First admin set up and live test data removed.** Faris's confirmed account is in `admin_users` (role admin; TOTP is enrolled at first sign-in). Test member 9999, the test registration and the test help notification were deleted (391 members). The four test images were removed from the `files` bucket through the Storage API after the first admin sign-in (TOTP set up). |
+| 7 Dec | **First admin set up and live test data removed.** Faris's confirmed account is in `admin_users` (role admin). Test member 9999, the test registration and the test help notification were deleted (391 members). The four test images were removed from the `files` bucket through the Storage API after the first admin sign-in (TOTP set up). |
 | 7 Dec | **No reference code for members.** `payments.reference_code` stays as an internal ID for admins only. |
 | 7 Dec | **Fakultas / Jurusan are A–Z dropdowns** per institution (`lib/catalog-data.ts`, from unitercih.com / YÖK Atlas) with "Lainnya (tulis sendiri)" as a free-text fallback. Enstitü and TÖMER entries are hand-added without department lists. Mudanya Üniversitesi added to `institutions`. İmam Hatip has no list yet. |
 | 7 Dec | **Unduh Excel** on Anggota: one .xlsx in the old DATABASE PUSAT layout (DIAGRAM chart, BırakPindah Kota, DATABASE, Alumni, one tab per arrival year, Total), same column names and order, full TC Kimlik and passport numbers. Built in the browser (`admin/excel.ts`, `admin/excel-build.ts`; exceljs is loaded only on click). |
@@ -78,8 +78,8 @@ import-review/  import report + conflicts (contains names, git-ignored, never co
 - Rate limits live in `private.hit`: lookups 15 per IP and 8 per number per hour; reports 6/h; registrations 5/h.
 
 **Admins:**
-- Supabase Auth with email + password + **TOTP MFA**. The app enrols the authenticator on first sign-in.
-- Read access goes through RLS: `public.is_admin()` means a row in `admin_users` **and** JWT `aal = aal2`.
+- Supabase Auth with email + **password only**. TOTP was required until 7 Dec 2026; the board asked to remove it (migration `20261207200000_admin_password_only.sql`, `admin/Gate.tsx`). Faris's old authenticator factor still exists in `auth.mfa_factors` but is never asked for.
+- Read access goes through RLS: `public.is_admin()` means a row in `admin_users` (the `aal2` condition was dropped 7 Dec 2026). Risk accepted by the board: a leaked admin password alone opens all member data, so admin passwords must be long and private.
 - Privileged actions are RPCs: `admin_update_member`, `admin_create_member`, `admin_set_confirmed`, `admin_approve_registration`, `admin_reject_registration`, `admin_review_payment`, `admin_issue_link` (7-day single-use personal link), `admin_rollover`, `admin_member` and `admin_whoami`.
 
 **Files:**
@@ -156,7 +156,7 @@ Filled in on 6 Dec from the Google Form: Mandiri account + holder, amount Rp60.0
 - `components/MemberShell.tsx`: header, segmented progress and numbered step modules.
 - `components/NextStep.tsx`: the closing "Langkah berikutnya" box.
 - `components/ConfirmSheet.tsx`: the read-back popup; `lib/fields.ts` has `missingRequired` / `isAnswered` / `formDisplay`.
-- Admin screens: `admin/Gate.tsx` (login + TOTP), `admin/Shell.tsx`, `admin/CheckStatus.tsx`.
+- Admin screens: `admin/Gate.tsx` (email + password login), `admin/Shell.tsx`, `admin/CheckStatus.tsx`.
 
 **Styles:**
 - `styles/app.css`: tokens. `--wine #4B0F1B`, `--wine-2`, `--wine-3`, `--accent #B3122B`, `--ok`/`--wait`/`--bad-*` (all reds), `--note-tint`.
@@ -206,10 +206,10 @@ Filled in on 6 Dec from the Google Form: Mandiri account + holder, amount Rp60.0
 ## 6. Future tasks
 
 **User actions (Claude cannot do these):**
-1. **Create the first admin.** Done 7 Dec for Faris (TOTP enrolled). Still check:
+1. **Create the first admin.** Done 7 Dec for Faris. Still check:
    - Supabase dashboard → Authentication → Users → Add user (auto-confirm).
    - Run the SQL below.
-   - Sign in at `#/admin` and scan the TOTP QR.
+   - Sign in at `#/admin` with email + password.
    - Turn **off** "Allow new users to sign up".
 
    ```sql
@@ -232,7 +232,7 @@ Filled in on 6 Dec from the Google Form: Mandiri account + holder, amount Rp60.0
 8. **Remove the leftover test PDF** in Storage → `files` → `members/2cd4…/student_card/…` (1 KB dummy from testing; direct SQL deletes are blocked).
 
 **Next for Claude, once the user is ready:**
-- After the first admin exists, have the user sign in and walk through **every admin page with real data**. Fix any PostgREST embedding or RLS issue (aal2 required).
+- After the first admin exists, have the user sign in and walk through **every admin page with real data**. Fix any PostgREST embedding or RLS issue (admin_users row required).
 - After the GitHub push, check the Pages build and test on a phone. Set the Supabase Auth Site URL to the Pages URL. Optionally restrict `files` CORS with the `ALLOWED_ORIGINS` function secret.
 - Decide whether to delete the `import-once` function, and save its stub in the repo or note it.
 - **Optional security upgrade:** add a second check to sign-in (e.g. birth date) in `portal_lookup` if passport-only login is abused. The user deliberately chose passport-only, so only do this if they ask.

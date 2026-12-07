@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vite + React + TypeScript (web/), hash routing, static build for GitHub Pages. Supabase Postgres with RLS, security-definer RPCs for members, one Edge Function (`files`) for uploads, Supabase Auth + TOTP for admins. Cloud project `ppi-bursa-portal` (Frankfurt).
+Vite + React + TypeScript (web/), hash routing, static build for GitHub Pages. Supabase Postgres with RLS, security-definer RPCs for members, one Edge Function (`files`) for uploads, Supabase Auth (email + password) for admins. Cloud project `ppi-bursa-portal` (Frankfurt).
 
 ## Users
 

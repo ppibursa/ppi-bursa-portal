@@ -51,7 +51,7 @@ Also: the palette is PPI Bursa maroon and red; every screen ends with a short "w
    select id, 'admin', 'Nama Sekretaris' from auth.users where email = 'sekretaris@example.com';
    ```
    Use `'treasurer'` as role for the treasurer.
-3. Open the portal at `#/admin`, sign in, and scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator…). From then on every sign-in asks for the 6-digit code. Without it, the database refuses all admin reads (RLS requires MFA level `aal2`).
+3. Open the portal at `#/admin` and sign in with that email and password. There is no authenticator code (removed 7 Dec 2026 at the board's request), so keep admin passwords long and private.
 4. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Members never sign in, so only admins need accounts.
 5. **Settings** in the admin area: fill in the bank account, account holder and fee for "Indonesia Rupiah · Bank Mandiri", and the secretary's WhatsApp.
 
@@ -139,7 +139,7 @@ Backups are encrypted with [age](https://age-encryption.org). Generate a key pai
 
 - **Members never sign in.** The browser calls security-definer functions (`portal_lookup`, `portal_me`, `portal_save`, `portal_study`, `portal_submit_payment`, `portal_register`, `portal_report`) with a random session token. Each function only ever touches the session's own member.
 - **Passport and TC Kimlik numbers are never stored.** The database keeps an HMAC-SHA256 with a secret pepper plus the last 4 characters.
-- **Admins** sign in with Supabase Auth + TOTP and read through RLS (`is_admin()` = listed in `admin_users` **and** MFA level `aal2`).
+- **Admins** sign in with Supabase Auth (email + password, no TOTP since 7 Dec 2026) and read through RLS (`is_admin()` = listed in `admin_users`).
 - **Files** go into the private `files` bucket through the `files` edge function (signed upload URL, then a magic-byte check that deletes anything that isn't a real PDF/JPG/PNG). Admins view them through 10-minute signed URLs.
 - **Statistics** come from the views `v_cohort_stats`, `v_payment_stats` and `v_members`. Nothing is typed by hand.
 
