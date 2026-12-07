@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../components/Icon";
 import { MemberShell } from "../components/MemberShell";
@@ -87,12 +87,19 @@ export function HelpSent() {
   const tr = useT();
   const nav = useNavigate();
   const loc = useLocation() as { state?: { contact?: string } };
+  const [wa, setWa] = useState("");
+  useEffect(() => { api.options().then((o) => setWa(o.contact_whatsapp ?? "")).catch(() => {}); }, []);
+  const digits = wa.replace(/\D/g, "");
   return (
     <MemberShell line="a" station={1} actions={<button className="btn ghost" onClick={() => nav("/")}>{tr("Kembali ke halaman awal", "Back to the start")}</button>}>
       <SuccessHero title={tr("Terkirim ke pengurus!", "Sent to the board!")} size={112}>
         <p>{tr("Pengurus akan menghubungi Anda lewat ", "The board will contact you via ")}<span className="mono">{loc.state?.contact ?? "WhatsApp"}</span>.</p>
       </SuccessHero>
-      <NextStep>{tr("Tunggu pesan dari pengurus. Jika dalam 3 hari belum ada kabar, hubungi sekretaris PPI Bursa di grup WhatsApp angkatan Anda.", "Wait for a message from the board. If you hear nothing within 3 days, message the PPI Bursa secretary in your cohort's WhatsApp group.")}</NextStep>
+      <NextStep>{tr("Tunggu pesan dari pengurus. Jika dalam 3 hari belum ada kabar, hubungi sekretaris PPI Bursa", "Wait for a message from the board. If you hear nothing within 3 days, message the PPI Bursa secretary")}
+        {digits.length >= 8
+          ? <> {tr("lewat WhatsApp di ", "on WhatsApp at ")}<a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer" className="mono">{wa}</a>.</>
+          : tr(" di grup WhatsApp angkatan Anda.", " in your cohort's WhatsApp group.")}
+      </NextStep>
     </MemberShell>
   );
 }

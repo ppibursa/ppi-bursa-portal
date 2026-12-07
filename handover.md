@@ -103,7 +103,7 @@ import-review/  import report + conflicts (contains names, git-ignored, never co
 - `deadline` = `2027-01-15`
 - `privacy_notice_version` = `1`
 - `student_card_required` = `false`
-- `contact_whatsapp` = empty
+- `contact_whatsapp` = the secretary's number (set 7 Dec); shown as a wa.me link on the help-sent page (`member/Help.tsx`)
 
 **Payment methods:**
 - "Indonesia Rupiah · Bank Mandiri" (IDR)
@@ -222,7 +222,7 @@ Filled in on 6 Dec from the Google Form: Mandiri account + holder, amount Rp60.0
    select value from private.secrets where key = 'id_hash_pepper';
    ```
    If it's lost, every lookup breaks.
-4. ~~Fill in the payment methods~~ (done 6 Dec). Still to set: the secretary's WhatsApp (`contact_whatsapp`).
+4. ~~Fill in the payment methods~~ (done 6 Dec). Secretary's WhatsApp (`contact_whatsapp`) set 7 Dec.
 5. **Review `import-review/`** (conflicts, about 30 unclean values) and fix records in the admin Members page.
 6. **Test member:** passport `TEST0001`, member no. 9999, "TEST Dummy (hapus)", on the live DB; delete it when testing is over.
 7. **Delete or restrict the original workbooks** in `Downloads` (they hold full ID numbers).
