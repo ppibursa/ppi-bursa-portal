@@ -1,74 +1,48 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
 import { LangToggle, useLang, useT } from "../lib/i18n";
 import { Icon } from "./Icon";
 import { Mascot, type MascotPose } from "./Mascot";
 import "../styles/guide.css";
 
 /**
- * The start-page tutorial. Timsa asks one or two questions, then a red overlay opens a window
- * around the right path card and an arrow points at it. Skipping (or finishing) sends him to the
- * corner of the page, where a tap starts the tutorial again.
+ * The start-page tutorial. Timsa walks everyone past all three path cards, one "Lanjut" at a time:
+ * a red overlay opens a window around each card and an arrow points at it. The first time there is
+ * no way to skip, so everyone has seen what each card does; replays can be skipped. Afterwards he sits
+ * in the corner of the page, watches the pointer, and starts the tutorial again on a tap.
  *
  * The cards are found by `data-guide="<route>"` (see member/Home.tsx).
  */
-type StepId = "past" | "new" | "member" | "register" | "late" | "help";
 type Text = [string, string];
-type Step = {
-  pose: MascotPose; h: Text; p: Text;
-  /** route of the card to light up; the main button goes there too */
-  target?: string; go?: Text;
-  answers?: { t: Text; to: StepId }[];
-};
+type Step = { pose: MascotPose; h: Text; p: Text; /** route of the card to light up */ target?: string };
 
-const STEPS: Record<StepId, Step> = {
-  past: {
+const STEPS: Step[] = [
+  {
     pose: "ask",
-    h: ["Pernah mengisi database PPI Bursa beberapa tahun lalu?", "Have you filled in the PPI Bursa database in past years?"],
-    p: ["Halo, aku Timsa! Dulu pengisiannya lewat Google Form dan spreadsheet. Jawab dulu, nanti aku tunjukkan jalannya.", "Hi, I'm Timsa! It used to be a Google Form and a spreadsheet. Tell me first, then I'll show you the way."],
-    answers: [{ t: ["Ya, pernah", "Yes, I have"], to: "member" }, { t: ["Belum pernah", "No, never"], to: "new" }],
+    h: ["Apakah kamu pernah mengisi data PPI Bursa beberapa tahun ke belakang?", "Have you filled in your PPI Bursa data in the past few years?"],
+    p: ["Halo, aku Timsa! Pernah atau belum, ikuti aku sebentar. Ada tiga jalur di halaman ini, dan aku tunjukkan semuanya.", "Hi, I'm Timsa! Whether you have or not, follow me for a moment. This page has three paths and I'll show you all of them."],
   },
-  new: {
-    pose: "think",
-    h: ["Apakah kamu warga baru PPI Bursa?", "Are you new to PPI Bursa?"],
-    p: ["Maksudnya, kamu baru tiba di Bursa tahun ini untuk kuliah atau sekolah.", "That is, you arrived in Bursa this year for university or school."],
-    answers: [
-      { t: ["Ya, aku baru tiba", "Yes, I just arrived"], to: "register" },
-      { t: ["Sudah lama, tapi belum terdaftar", "Been here a while, never registered"], to: "late" },
-      { t: ["Aku masih ragu", "I'm not sure"], to: "help" },
-    ],
-  },
-  member: {
+  {
     pose: "point", target: "/masuk",
-    h: ["Lewat sini! Data lama sudah dipindahkan", "This way! The old records have moved here"],
-    p: ["Isi spreadsheet lama sekarang ada di portal ini. Masuk dengan nomor paspor atau TC Kimlik, periksa datamu, lalu lakukan Pembayaran Kas.", "The old spreadsheet now lives in this portal. Sign in with your passport or TC Kimlik number, check your data, then pay the contribution."],
-    go: ["Buka dan cek data", "Open and check my data"],
+    h: ["Kalau pernah, lewat sini", "If you have, go this way"],
+    p: ["Data dari spreadsheet lama sudah dipindahkan ke portal ini. Masuk dengan nomor paspor atau TC Kimlik, periksa datamu, lalu lakukan Pembayaran Kas.", "The old spreadsheet's records have moved to this portal. Sign in with your passport or TC Kimlik number, check your data, then pay the contribution."],
   },
-  register: {
+  {
     pose: "point", target: "/daftar",
-    h: ["Selamat datang di Bursa! Daftar di sini", "Welcome to Bursa! Register here"],
-    p: ["Isi formulir anggota baru, lalu unggah surat keterangan mahasiswa dan bukti Pembayaran Kas.", "Fill in the new member form, then upload your student certificate and proof of payment."],
-    go: ["Isi formulir anggota baru", "Fill in the new member form"],
+    h: ["Warga baru PPI Bursa? Daftar di sini", "New to PPI Bursa? Register here"],
+    p: ["Untuk kamu yang baru tiba di Bursa, atau sudah lama tapi belum terdaftar. Siapkan surat keterangan mahasiswa dan bukti Pembayaran Kas.", "For anyone who just arrived in Bursa, or has been here a while and never registered. Have your student certificate and proof of payment ready."],
   },
-  late: {
-    pose: "point", target: "/daftar",
-    h: ["Tidak apa-apa, daftar di sini juga", "No problem, you register here too"],
-    p: ["Formulirnya sama dengan warga baru. Siapkan surat keterangan mahasiswa dan bukti Pembayaran Kas.", "It's the same form new arrivals use. Have your student certificate and proof of payment ready."],
-    go: ["Isi formulir anggota baru", "Fill in the new member form"],
-  },
-  help: {
+  {
     pose: "help", target: "/bantuan",
     h: ["Ada pertanyaan? Tanya pengurus di sini", "Any questions? Ask the board here"],
     p: ["Tinggalkan nama dan nomor WhatsApp atau email. Pengurus biasanya membalas dalam 1\u2060–\u20603 hari.", "Leave your name and a WhatsApp number or email. The board usually replies within 1\u2060–\u20603 days."],
-    go: ["Hubungi pengurus", "Contact the board"],
   },
-};
+];
 
-/** Shown by itself once a year per device: members come back yearly, and may need the way again. */
-const KEY = "ppi.guide", STAMP = String(new Date().getFullYear());
-const wasSeen = () => { try { return localStorage.getItem(KEY) === STAMP; } catch { return false; } };
-const markSeen = () => { try { localStorage.setItem(KEY, STAMP); } catch { /* storage blocked */ } };
+/** Opens by itself once a year per device. Only finishing it counts; after that, replays can be skipped. */
+const KEY = "ppi.guide.done", STAMP = String(new Date().getFullYear());
+const lastDone = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+const markDone = () => { try { localStorage.setItem(KEY, STAMP); } catch { /* storage blocked */ } };
 
 const GLIDE = 520; // ms; matches --glide in guide.css
 type Box = { x: number; y: number; w: number; h: number };
@@ -84,8 +58,8 @@ function windowPath(b: Box | null) {
 export function Guide({ autoOpen = true }: { autoOpen?: boolean }) {
   const tr = useT();
   const { lang } = useLang();
-  const nav = useNavigate();
-  const [trail, setTrail] = useState<StepId[]>([]); // empty: he's in the corner
+  const [at, setAt] = useState(-1); // -1: he's in the corner
+  const [canSkip, setCanSkip] = useState(() => lastDone() !== null);
   const [leaving, setLeaving] = useState(false);
   const [talking, setTalking] = useState(false);
   const [place, setPlace] = useState<Place | null>(null);
@@ -94,21 +68,18 @@ export function Guide({ autoOpen = true }: { autoOpen?: boolean }) {
   const dock = useRef<HTMLButtonElement>(null);
   const settleAt = useRef(0);
 
-  const id = trail[trail.length - 1] as StepId | undefined;
-  const open = !!id;
-  const step = id && STEPS[id];
+  const open = at >= 0;
+  const step = STEPS[at] as Step | undefined;
+  const last = at === STEPS.length - 1;
   const target = step?.target;
   const card = useCallback(() => (target ? document.querySelector<HTMLElement>(`[data-guide="${target}"]`) : null), [target]);
 
   // First visit: let the page settle, then he walks in.
   useEffect(() => {
-    if (!autoOpen || wasSeen()) return;
-    const t = setTimeout(() => setTrail(["past"]), 700);
+    if (!autoOpen || lastDone() === STAMP) return;
+    const t = setTimeout(() => setAt(0), 700);
     return () => clearTimeout(t);
   }, [autoOpen]);
-
-  // Leaving the page by the lit card or the main button also counts as seen.
-  useEffect(() => { if (open) return () => markSeen(); }, [open]);
 
   /** glide: scroll the card into place and move there with it. Otherwise just follow the page. */
   const layout = useCallback((glide: boolean) => {
@@ -155,7 +126,7 @@ export function Guide({ autoOpen = true }: { autoOpen?: boolean }) {
     const settle = setTimeout(() => layout(false), GLIDE + 250); // line up exactly, wherever the scroll ended
     const quiet = setTimeout(() => setTalking(false), 1600);
     return () => { cancelAnimationFrame(f); clearTimeout(settle); clearTimeout(quiet); };
-  }, [open, id, lang, layout]);
+  }, [open, at, lang, layout]);
 
   useEffect(() => {
     if (!open) return;
@@ -173,47 +144,47 @@ export function Guide({ autoOpen = true }: { autoOpen?: boolean }) {
   const close = useCallback(() => {
     setLeaving(true);
     setTimeout(() => {
-      setLeaving(false); setTrail([]); setPlace(null);
+      setLeaving(false); setAt(-1); setPlace(null);
       window.scrollTo({ top: 0, behavior: "auto" });
       requestAnimationFrame(() => dock.current?.focus({ preventScroll: true }));
     }, 280);
   }, []);
 
-  // Escape skips; Tab moves between the bubble and the lit card only.
+  const finish = () => { markDone(); setCanSkip(true); close(); };
+
+  // Tab stays between the bubble and the lit card. Escape and the card itself work once he has been heard out.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); close(); }
+      if (e.key === "Escape" && canSkip) { e.preventDefault(); close(); }
       if (e.key !== "Tab" || !box.current) return;
-      const c = card();
+      const c = canSkip ? card() : null;
       const stops = [...(c ? [c] : []), ...box.current.querySelectorAll<HTMLElement>("button")];
-      const at = stops.indexOf(document.activeElement as HTMLElement);
-      const next = at < 0 ? (e.shiftKey ? stops.length - 1 : c ? 1 : 0) : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
+      const now = stops.indexOf(document.activeElement as HTMLElement);
+      const next = now < 0 ? (e.shiftKey ? stops.length - 1 : c ? 1 : 0) : (now + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
       e.preventDefault();
       stops[next].focus({ preventScroll: true });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, card, close]);
-
-  const to = (s: StepId) => setTrail((t) => [...t, s]);
+  }, [open, card, close, canSkip]);
 
   return createPortal(
     !step ? (
-      <button type="button" className="guide-dock" ref={dock} onClick={() => setTrail(["past"])}
+      <button type="button" className="guide-dock" ref={dock} onClick={() => setAt(0)}
         aria-label={tr("Butuh panduan? Mulai tutorial bersama Timsa", "Need a guide? Start the tutorial with Timsa")}>
         <span className="guide-dock-say">{tr("Butuh panduan?", "Need a guide?")}</span>
-        <span className="guide-dock-peek"><Mascot pose="idle" /></span>
+        <span className="guide-dock-peek"><Mascot pose="idle" watch mirrored /></span>
       </button>
     ) : (
       <div className={"guide-root" + (leaving ? " leaving" : "") + (place?.glide ? " glide" : "") + (place ? "" : " unplaced")}>
         <div className="guide-veil" style={{ clipPath: windowPath(place?.hole ?? null) }} />
-        {place?.hole && <div className="guide-ring" style={{ transform: `translate(${place.hole.x}px, ${place.hole.y}px)`, width: place.hole.w, height: place.hole.h }} />}
+        {place?.hole && <div className={"guide-ring" + (canSkip ? "" : " locked")} style={{ transform: `translate(${place.hole.x}px, ${place.hole.y}px)`, width: place.hole.w, height: place.hole.h }} />}
         <div className={"guide" + (target ? " at-card" : "")} ref={box} role="dialog" aria-modal="true" aria-labelledby="guide-h" aria-describedby="guide-p"
           style={{ transform: `translate(${place?.x ?? 0}px, ${place?.y ?? 0}px)` }}>
           <div className="guide-stage" aria-hidden="true">
             {target && (
-              <svg className="guide-arrow" key={id} viewBox="0 0 80 110">
+              <svg className="guide-arrow" key={at} viewBox="0 0 80 110">
                 <path pathLength={1} d="M66 102C28 96 16 62 34 14" />
                 <path pathLength={1} d="M14 32L35 10L52 35" />
               </svg>
@@ -222,20 +193,19 @@ export function Guide({ autoOpen = true }: { autoOpen?: boolean }) {
           </div>
           <div className="guide-say">
             <div className="guide-bar">
-              {trail.length > 1
-                ? <button type="button" className="btn quiet sm" onClick={() => setTrail((t) => t.slice(0, -1))}><Icon name="arrowL" size="s" />{tr("Kembali", "Back")}</button>
-                : <LangToggle />}
-              <button type="button" className="btn quiet sm guide-skip" onClick={close}>{tr("Lewati", "Skip")}<Icon name="arrowR" size="s" /></button>
+              <LangToggle />
+              <span className="guide-count" aria-hidden="true">{STEPS.map((_, i) => <i key={i} className={i <= at ? "on" : ""} />)}</span>
+              {canSkip && <button type="button" className="btn quiet sm guide-skip" onClick={close}>{tr("Lewati", "Skip")}<Icon name="arrowR" size="s" /></button>}
             </div>
-            <div className="guide-line" key={id}>
+            <div className="guide-line" key={at}>
+              <p className="sr">{tr(`Langkah ${at + 1} dari ${STEPS.length}`, `Step ${at + 1} of ${STEPS.length}`)}</p>
               <h2 id="guide-h" ref={heading} tabIndex={-1}>{tr(...step.h)}</h2>
               <p id="guide-p">{tr(...step.p)}</p>
               <div className="guide-do">
-                {step.answers?.map((a, i) => (
-                  <button type="button" key={a.to} className={"btn" + (i ? " ghost" : "")} onClick={() => to(a.to)}>{tr(...a.t)}</button>
-                ))}
-                {step.go && <button type="button" className="btn ok" onClick={() => nav(target!)}>{tr(...step.go)}<Icon name="arrowR" /></button>}
-                {step.go && id !== "help" && <button type="button" className="btn ghost" onClick={() => to("help")}>{tr("Ada pertanyaan?", "Any questions?")}</button>}
+                {at > 0 && <button type="button" className="btn ghost back" onClick={() => setAt(at - 1)}><Icon name="arrowL" />{tr("Kembali", "Back")}</button>}
+                <button type="button" className={"btn" + (last ? " ok" : "")} onClick={() => (last ? finish() : setAt(at + 1))}>
+                  {last ? tr("Selesai", "Finish") : tr("Lanjut", "Continue")}<Icon name={last ? "check" : "arrowR"} />
+                </button>
               </div>
             </div>
           </div>

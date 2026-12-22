@@ -4,6 +4,8 @@
 .guide-veil { right: 0; bottom: 0; pointer-events: auto; animation: scrim-in .35s ease-out both;
   background: linear-gradient(rgba(195, 19, 26, .56), rgba(126, 14, 30, .74)); }
 .guide-ring { border-radius: 20px; box-shadow: 0 0 0 3px #fff, 0 0 0 10px rgba(255, 255, 255, .28); animation: guide-ring 1.6s ease-in-out infinite, scrim-in .4s .25s ease-out both; }
+/* first time round the lit card is for looking at, not for leaving by */
+.guide-ring.locked { pointer-events: auto; }
 @keyframes guide-ring { 50% { box-shadow: 0 0 0 3px #fff, 0 0 0 16px rgba(255, 255, 255, .12); } }
 .guide-root.glide .guide-veil { transition: clip-path var(--glide) var(--ease-out); }
 .guide-root.glide .guide { transition: transform var(--glide) var(--ease-out); }
@@ -26,12 +28,17 @@
 .guide-say { position: relative; background: var(--paper); border-radius: 16px; padding: 10px 18px 18px; box-shadow: var(--shadow-lift); animation: sheet-in .45s var(--ease-out) both; }
 .guide-bar { display: flex; align-items: center; justify-content: space-between; min-height: 40px; color: var(--wine-3); }
 .guide-bar .btn { margin: 0 -8px; font-size: 15px; min-height: 40px; }
+.guide-count { display: flex; gap: 4px; margin-left: auto; }
+.guide-count i { width: 22px; height: 5px; border-radius: 2px; background: var(--rule); transition: background-color .3s; }
+.guide-count .on { background: var(--accent); }
+.guide-skip { margin-left: 10px !important; }
 .guide-line { animation: guide-line .35s var(--ease-out) both; }
 @keyframes guide-line { from { opacity: 0; transform: translateY(6px); } }
 .guide-line h2 { font-size: 21px; line-height: 1.25; font-weight: 700; margin-top: 4px; outline: none; }
 .guide-line p { font-size: 15px; line-height: 1.55; color: var(--ink-2); margin-top: 6px; }
 .guide-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .guide-do .btn { flex: 1 1 auto; padding: 0 14px; font-size: 15px; }
+.guide-do .back { flex: 0 0 auto; }
 
 /* skipped: he shrinks away to his corner */
 .guide-root.leaving .guide-veil, .guide-root.leaving .guide-ring { opacity: 0; transition: opacity .28s ease-out; animation: none; }
@@ -46,8 +53,6 @@
 .guide-dock-say::after { content: ""; position: absolute; right: -5px; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
 .guide-dock:hover .guide-dock-say { background: var(--accent); }
 .guide-dock:hover .tm, .guide-dock:focus-visible .tm { translate: 0 -2px; }
-/* he notices you */
-.guide-dock:hover .tm-pupils, .guide-dock:hover .tm-head, .guide-dock:focus-visible .tm-pupils, .guide-dock:focus-visible .tm-head { animation: none; }
 .guide-dock:focus-visible { border-radius: 12px; }
 .member-app.home .foot { padding-bottom: 96px; }
 

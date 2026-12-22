@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from "react";
+import { useEffect, useId, useRef, type CSSProperties } from "react";
 import "../styles/mascot.css";
 
 /**
@@ -10,12 +10,35 @@ import "../styles/mascot.css";
  */
 export type MascotPose = "ask" | "think" | "point" | "help" | "idle";
 
-export function Mascot({ pose, talking = false, className = "", style }: {
+export function Mascot({ pose, talking = false, watch = false, mirrored = false, className = "", style }: {
   pose: MascotPose; talking?: boolean; className?: string; style?: CSSProperties;
+  /** eyes follow the mouse (or the last touch); `mirrored` when CSS flips the drawing left to right */
+  watch?: boolean; mirrored?: boolean;
 }) {
+  const svg = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    if (!watch) return;
+    let frame = 0, x = 0, y = 0;
+    const look = () => {
+      frame = 0;
+      const el = svg.current;
+      const eyes = el?.querySelector(":scope > .tm-all .tm-eyes")?.getBoundingClientRect();
+      if (!el || !eyes) return;
+      const dx = (x - (eyes.left + eyes.width / 2)) * (mirrored ? -1 : 1), dy = y - (eyes.top + eyes.height / 2);
+      const far = Math.hypot(dx, dy), reach = Math.min(1, far / 90) * 5.6; // close by, the pupils hardly move
+      el.style.setProperty("--look-x", (far ? (dx / far) * reach : 0).toFixed(2) + "px");
+      el.style.setProperty("--look-y", (far ? (dy / far) * reach : 0).toFixed(2) + "px");
+      el.classList.add("tm-watch");
+    };
+    const onMove = (e: PointerEvent) => { x = e.clientX; y = e.clientY; frame ||= requestAnimationFrame(look); };
+    addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("pointerdown", onMove, { passive: true });
+    return () => { cancelAnimationFrame(frame); removeEventListener("pointermove", onMove); removeEventListener("pointerdown", onMove); };
+  }, [watch, mirrored]);
+
   const id = "tm" + useId().replace(/\W/g, "");
   return (
-    <svg className={`tm tm-${pose}${talking ? " tm-talk" : ""} ${className}`} style={style} viewBox="0 0 260 256" aria-hidden="true" focusable="false">
+    <svg ref={svg} className={`tm tm-${pose}${talking ? " tm-talk" : ""} ${className}`} style={style} viewBox="0 0 260 256" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={id + "skin"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#EC4146" /><stop offset="1" stopColor="#B9121C" /></linearGradient>
         <linearGradient id={id + "deep"} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C61A22" /><stop offset="1" stopColor="#8E0E1A" /></linearGradient>

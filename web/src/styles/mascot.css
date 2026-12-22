@@ -57,6 +57,10 @@
 @keyframes tm-wander { 0%, 18%, 100% { transform: none; } 24%, 44% { transform: translate(-9px, -1px); } 52%, 72% { transform: translate(3px, -6px); } 80% { transform: none; } }
 @keyframes tm-sway { 0%, 20%, 100% { transform: none; } 30%, 44% { transform: rotate(-4deg); } 56%, 72% { transform: rotate(3deg); } }
 
+/* watching: once the pointer moves, his eyes stay on it. The pupils are drawn looking a little right, so centre them first. */
+.tm-watch .tm-pupils { animation: none !important; transform: translate(calc(var(--look-x, 0px) - 3.5px), calc(var(--look-y, 0px) - 1px)); transition: transform .12s ease-out; }
+.tm-watch .tm-head { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   /* the pose stays, the movement goes */
   .tm *, .tm { animation: none !important; transition: none !important; }
