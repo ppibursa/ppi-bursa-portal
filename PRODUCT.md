@@ -34,7 +34,7 @@ A once-a-year check-in for a small diaspora student association. It shows a memb
 ## Capabilities and Constraints
 
 - Language: Bahasa Indonesia first, English optional. Turkish characters (ğ, ı, İ, ş, ü, ö, ç) must render and compare correctly.
-- Identifiers are hashed; only the last 4 characters are shown.
+- Identifiers are matched by hash; members see only the last 4 characters. Admins see the full numbers (Anggota table and export); every read is logged.
 - Decided 4 Dec 2026: every field is editable by the member and applied immediately (no approval queue); changes to name, birth date, email, WhatsApp, passport and TC Kimlik notify the admins.
 - Decided 4 Dec 2026: no email codes. A passport or TC Kimlik number opens the member's own record directly. When a number is not found, the admins get a notification instead.
 - Decided 4 Dec 2026: every screen ends with a clear instruction line, and buttons say exactly what they do.

@@ -39,7 +39,12 @@ export function waLink(phone: string | null | undefined, text: string) {
 }
 
 export function downloadCsv(name: string, rows: (string | number | null | undefined)[][]) {
-  const esc = (v: unknown) => { const s = v == null ? "" : String(v); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const esc = (v: unknown) => {
+    let s = v == null ? "" : String(v);
+    // members type these values: text starting like a formula must stay text in Excel (phone numbers with + are fine)
+    if (/^[=+\-@\t\r]/.test(s) && !/^[+-][\d\s().\/-]*$/.test(s)) s = "'" + s;
+    return /[",\r\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
   const blob = new Blob(["﻿" + rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = name; a.click();
