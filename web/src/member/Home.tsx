@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { Guide } from "../components/Guide";
 import { Icon } from "../components/Icon";
 import { MemberShell } from "../components/MemberShell";
 import { NextStep } from "../components/NextStep";
@@ -51,7 +52,7 @@ export default function Home() {
 
       <nav className="paths" aria-label={tr("Pilih jalur", "Choose a path")}>
         {PATHS.map((p, i) => (
-          <Link key={p.to} to={p.to} className={"path" + (p.primary ? " primary" : "")} style={{ "--i": i } as CSSProperties}>
+          <Link key={p.to} to={p.to} data-guide={p.to} className={"path" + (p.primary ? " primary" : "")} style={{ "--i": i } as CSSProperties}>
             <span className="path-top">
               <span className="path-ic" aria-hidden="true"><Icon name={p.icon} /></span>
               <span className="path-k">{tr(...p.k)}</span>
@@ -75,6 +76,8 @@ export default function Home() {
         {tr("Ketuk salah satu jalur di atas. Ragu? Jika Anda pernah mengisi formulir PPI Bursa atau melakukan Pembayaran Kas sebelumnya, pilih ", "Tap one of the paths above. Not sure? If you've filled in a PPI Bursa form or paid a contribution before, choose ")}
         <b>{tr("Sudah terdaftar", "Already a member")}</b>.
       </NextStep>
+
+      <Guide autoOpen={!loc.state?.bye} />
     </MemberShell>
   );
 }

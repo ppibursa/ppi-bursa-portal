@@ -1,0 +1,66 @@
+/* Timsa, the PPI Bursa crocodile. Poses and small motions for the rig in components/Mascot.tsx.
+   Transform and opacity only, so it stays smooth on modest phones. */
+.tm { display: block; overflow: visible; width: 100%; height: auto; }
+.tm g { transform-box: view-box; }
+.tm-line { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.tm-edge * { fill: #fff; stroke: #fff; stroke-width: 11; stroke-linejoin: round; }
+.tm-shadow { fill: rgba(36, 9, 15, .28); }
+
+.tm-all { transform-origin: 122px 246px; animation: tm-breathe 3.4s ease-in-out infinite; }
+.tm-head { transform-origin: 112px 126px; }
+.tm-jaw { transform-origin: 108px 104px; }
+.tm-tail { transform-origin: 96px 214px; animation: tm-tail 3.4s ease-in-out infinite; }
+.tm-eyes { transform-origin: 124px 46px; animation: tm-blink 4.6s linear infinite; }
+.tm-pupils { transition: transform .35s var(--ease-out); }
+.tm-arm { transform-origin: 94px 164px; transition: transform .5s var(--ease-back); }
+.tm-arm-far { transform-origin: 160px 166px; transition: transform .5s var(--ease-back); }
+.tm-finger { opacity: 0; }
+
+@keyframes tm-breathe { 50% { transform: scale(1.012, .985); } }
+@keyframes tm-tail { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(5deg); } }
+@keyframes tm-blink { 0%, 93%, 100% { transform: none; } 95.5%, 96.5% { transform: scaleY(.06); } }
+
+/* ask: a wave hello, then the arm rests */
+.tm-ask .tm-arm { animation: tm-wave 1.9s var(--ease-out) .35s both; }
+.tm-ask .tm-head { animation: tm-greet 1.9s var(--ease-out) .25s both; }
+@keyframes tm-wave {
+  0% { transform: rotate(0); } 8% { transform: rotate(-10deg); }
+  26% { transform: rotate(152deg); } 38% { transform: rotate(128deg); } 50% { transform: rotate(154deg); }
+  62% { transform: rotate(130deg); } 74% { transform: rotate(148deg); } 100% { transform: rotate(0); }
+}
+@keyframes tm-greet { 0%, 100% { transform: none; } 30% { transform: rotate(-6deg); } 65% { transform: rotate(-4deg); } }
+
+/* think: head tilts, eyes up, paw to the chin */
+.tm-think .tm-head { animation: tm-think 3.6s ease-in-out infinite; }
+.tm-think .tm-pupils { transform: translate(3px, -5px); }
+.tm-think .tm-arm-far { transform: rotate(-112deg); }
+@keyframes tm-think { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(-8deg); } }
+
+/* point: eyes go first, then the arm swings up and taps the air */
+.tm-point .tm-pupils, .tm-help .tm-pupils { transform: translate(1px, -6px); }
+.tm-point .tm-head, .tm-help .tm-head { animation: tm-lookup .6s var(--ease-out) .08s both; }
+.tm-point .tm-arm, .tm-help .tm-arm { animation: tm-raise .7s var(--ease-out) .16s both, tm-tap 1.5s ease-in-out .95s infinite; }
+.tm-point .tm-finger, .tm-help .tm-finger { opacity: 1; }
+.tm-point .tm-paw, .tm-help .tm-paw { opacity: 0; }
+.tm-help .tm-arm-far { transform: rotate(-70deg); }
+@keyframes tm-lookup { from { transform: none; } to { transform: rotate(-9deg); } }
+@keyframes tm-raise { 0% { transform: rotate(0); } 18% { transform: rotate(-14deg); } 72% { transform: translate(-15px, -4px) rotate(149deg) scaleY(1.26); } 100% { transform: translate(-15px, -4px) rotate(140deg) scaleY(1.22); } }
+@keyframes tm-tap { 0%, 100% { transform: translate(-15px, -4px) rotate(140deg) scaleY(1.22); } 45% { transform: translate(-16px, -8px) rotate(144deg) scaleY(1.26); } }
+
+/* talking: the jaw moves for a moment when a new line appears */
+.tm-talk .tm-jaw { animation: tm-talk .26s ease-in-out .15s 5 both; }
+@keyframes tm-talk { 0%, 100% { transform: none; } 50% { transform: rotate(7deg); } }
+
+/* idle: minding his own business, until someone comes near */
+.tm-idle .tm-pupils { animation: tm-wander 9s ease-in-out infinite; }
+.tm-idle .tm-head { animation: tm-sway 9s ease-in-out infinite; }
+@keyframes tm-wander { 0%, 18%, 100% { transform: none; } 24%, 44% { transform: translate(-9px, -1px); } 52%, 72% { transform: translate(3px, -6px); } 80% { transform: none; } }
+@keyframes tm-sway { 0%, 20%, 100% { transform: none; } 30%, 44% { transform: rotate(-4deg); } 56%, 72% { transform: rotate(3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* the pose stays, the movement goes */
+  .tm *, .tm { animation: none !important; transition: none !important; }
+  .tm-point .tm-arm, .tm-help .tm-arm { transform: translate(-15px, -4px) rotate(140deg) scaleY(1.22); }
+  .tm-point .tm-head, .tm-help .tm-head { transform: rotate(-9deg); }
+  .tm-ask .tm-arm { transform: rotate(140deg); }
+}
