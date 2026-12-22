@@ -2,100 +2,7 @@
 // Pure: rows in, .xlsx bytes out (no database access), so it can be checked outside the browser.
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
-
-export type XRow = {
-  id: string; no: number; lifecycle: "active" | "alumni" | "left"; status: "Updated" | "Non Updated";
-  name: string; gender: string; birthCity: string; birthDate: string | null; religion: string; arrivalYear: number | null;
-  institution: string; faculty: string; department: string; level: string; blood: string;
-  addressId: string; addressTr: string; whatsapp: string; phone2: string; email: string;
-  tc: string; passport: string; route: string; studentCard: string; kemlu: string; allergies: string;
-  graduationYear: number | null; job: string; diploma: string; proof: string; method: string;
-};
-
-type Cell = string | number | Date | null | { formula: string; result: number | string } | { text: string; hyperlink: string };
-type Col = { h: string; w: number; v: (r: XRow, i: number) => Cell };
-
-const date = (s: string | null) => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return y ? new Date(Date.UTC(y, (m || 1) - 1, d || 1)) : null; };
-const link = (u: string): Cell => (/^https?:\/\//.test(u) ? { text: u, hyperlink: u } : u || null);
-const no: Col = { h: "No", w: 8.7, v: (_r, i) => ({ formula: "ROW()-ROW($A$1)", result: i + 1 }) };
-const KEMLU = "Apakah Anda sudah melaporkan diri ke https://peduliwni.kemlu.go.id ?";
-
-// DATABASE and BırakPindah Kota (the legacy tabs)
-const DB: Col[] = [
-  no,
-  { h: "Status", w: 15, v: (r) => r.status },
-  { h: "Nama Lengkap", w: 36, v: (r) => r.name },
-  { h: "Jenis Kelamin", w: 15, v: (r) => r.gender },
-  { h: "Kota Kelahiran", w: 22, v: (r) => r.birthCity },
-  { h: "Tanggal Kelahiran", w: 18, v: (r) => date(r.birthDate) },
-  { h: "Agama", w: 12, v: (r) => r.religion },
-  { h: "Tahun Kedatangan ke Turki", w: 26, v: (r) => r.arrivalYear },
-  { h: "Institusi Pendidikan", w: 28, v: (r) => r.institution },
-  { h: "Fakultas", w: 34, v: (r) => r.faculty },
-  { h: "Jurusan", w: 32, v: (r) => r.department },
-  { h: "Apa jenjang pendidikan yang ditempuh sekarang?", w: 44, v: (r) => r.level },
-  { h: "Golongan Darah Anggota", w: 23, v: (r) => r.blood },
-  { h: "Alamat Lengkap di Indonesia", w: 60, v: (r) => r.addressId },
-  { h: "Alamat Lengkap di Turki", w: 60, v: (r) => r.addressTr },
-  { h: "No Whatsapp", w: 20, v: (r) => r.whatsapp },
-  { h: "Nomor HP ke-2", w: 20, v: (r) => r.phone2 },
-  { h: "Email Anggota", w: 32, v: (r) => r.email },
-  { h: "Nomor TC KIMLIK", w: 18, v: (r) => r.tc },
-  { h: "Nomor passport", w: 16, v: (r) => r.passport },
-  { h: "Jalur kedatangan ke Turki", w: 24, v: (r) => r.route },
-  { h: "Kartu Pelajar/Öğrenci Belgesi", w: 38, v: (r) => link(r.studentCard) },
-  { h: KEMLU, w: 30, v: (r) => r.kemlu },
-  { h: "Alergi", w: 20, v: (r) => r.allergies },
-];
-
-// 2017 … 2025: the per-year form tabs (no Status column; "Kota  Kelahiran" has two spaces in the original)
-const YEAR: Col[] = DB.filter((c) => c.h !== "Status").map((c) => (c.h === "Kota Kelahiran" ? { ...c, h: "Kota  Kelahiran" } : c));
-
-// 2026 onward: the current form's own column order, with the payment columns
-const FORM: Col[] = [
-  { h: "Nama Lengkap", w: 33, v: (r) => r.name },
-  { h: "Jenis Kelamin", w: 15, v: (r) => r.gender },
-  { h: "Tanggal Kelahiran", w: 18, v: (r) => date(r.birthDate) },
-  { h: "Agama", w: 12, v: (r) => r.religion },
-  { h: "Kota Kelahiran", w: 22, v: (r) => r.birthCity },
-  { h: "Email Anggota", w: 32, v: (r) => r.email },
-  { h: "Nomor TC KIMLIK", w: 18, v: (r) => r.tc },
-  { h: "Nomor Passport", w: 16, v: (r) => r.passport },
-  { h: "Nomor Whatsapp Aktif", w: 22, v: (r) => r.whatsapp },
-  { h: "Nomor HP ke-2", w: 20, v: (r) => r.phone2 },
-  { h: "Alamat Lengkap di Indonesia ", w: 60, v: (r) => r.addressId },
-  { h: "Alamat Lengkap di Turki", w: 60, v: (r) => r.addressTr },
-  { h: "Golongan Darah Anggota?", w: 23, v: (r) => r.blood },
-  { h: "Tahun Kedatangan", w: 18, v: (r) => r.arrivalYear },
-  { h: "Institusi Pendidikan", w: 28, v: (r) => r.institution },
-  { h: "Fakultas", w: 34, v: (r) => r.faculty },
-  { h: "Jurusan", w: 32, v: (r) => r.department },
-  { h: "Jenjang pendidikan yang sedang ditempuh?", w: 40, v: (r) => r.level },
-  { h: "Jalur Kedatangan ke Turki", w: 24, v: (r) => r.route },
-  { h: "Kartu Pelajar/Öğrenci Belgesi", w: 38, v: (r) => link(r.studentCard) },
-  { h: KEMLU, w: 30, v: (r) => r.kemlu },
-  { h: "Alergi", w: 20, v: (r) => r.allergies },
-  { h: "Upload Bukti Transfer/Dekont", w: 38, v: (r) => link(r.proof) },
-  { h: "Metode Pembayaran", w: 30, v: (r) => r.method },
-];
-
-const ALUMNI: Col[] = [
-  { h: "NO", w: 6, v: (_r, i) => i + 1 },
-  { h: "NAMA LENGKAP", w: 36, v: (r) => r.name },
-  { h: "JENIS KELAMIN", w: 15, v: (r) => r.gender },
-  { h: "TEMPAT LAHIR", w: 18, v: (r) => r.birthCity },
-  { h: "TANGGAL LAHIR", w: 15, v: (r) => date(r.birthDate) },
-  { h: "AGAMA", w: 10, v: (r) => r.religion },
-  { h: "KELULUSAN", w: 12, v: (r) => r.graduationYear },
-  { h: "UNIVERSITAS / SEKOLAH", w: 28, v: (r) => r.institution },
-  { h: "FAKULTAS", w: 28, v: (r) => r.faculty },
-  { h: "JURUSAN", w: 24, v: (r) => r.department },
-  { h: "ALAMAT DI INDONESIA", w: 50, v: (r) => r.addressId },
-  { h: "NOMOR WHATSAPP", w: 18, v: (r) => r.whatsapp },
-  { h: "EMAIL", w: 32, v: (r) => r.email },
-  { h: "PEKERJAAN SEKARANG", w: 30, v: (r) => r.job },
-  { h: "LINK IJAZAH / BUKTI KELULUSAN LAINNYA", w: 44, v: (r) => link(r.diploma) },
-];
+import { ALUMNI, DB, FORM, SHEET, YEAR, type Col, type XRow } from "./sheet";
 
 // tab colours of the original year tabs
 const TAB: Record<number, string> = { 2017: "FFDD7E6B", 2018: "FFB4A7D6", 2019: "FFFFFF00", 2020: "FF3C78D8", 2021: "FFFF0000", 2022: "FF000000", 2023: "FF674EA7", 2024: "FF00FF00", 2026: "FFFF00FF" };
@@ -197,6 +104,16 @@ export async function buildWorkbook(rows: XRow[], period: string): Promise<Uint8
 
   const buf = await wb.xlsx.writeBuffer();
   return addChart(new Uint8Array(buf as ArrayBuffer), stats);
+}
+
+/** One tab only, with just the given rows in the given order: what the members table is showing. */
+export async function buildTable(rows: XRow[], lifecycle: XRow["lifecycle"]): Promise<Uint8Array> {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "PPI Bursa portal";
+  wb.created = new Date();
+  const { tab, cols } = SHEET[lifecycle];
+  sheet(wb, tab, cols, rows, lifecycle === "active" ? { freeze: true, status: true, center: true } : lifecycle === "left" ? { status: true } : { offset: true });
+  return new Uint8Array((await wb.xlsx.writeBuffer()) as ArrayBuffer);
 }
 
 // ---- the DIAGRAM chart (exceljs cannot write charts, so it is added to the finished file) ----

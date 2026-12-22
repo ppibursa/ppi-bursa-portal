@@ -59,7 +59,7 @@ function LegacyIds() {
   return (
     <section className="panel">
       <div className="panel-h"><div><h2>{tr("Nomor TC & paspor lengkap", "Full TC & passport numbers")}</h2>
-        <p className="sub">{tr("Untuk Unduh Excel. Nomor dari pendaftaran dan perubahan baru tersimpan otomatis; nomor lama diambil sekali dari workbook DATABASE PUSAT.", "For Download Excel. Numbers from new registrations and changes are kept automatically; older numbers are read once from the DATABASE PUSAT workbook.")}</p></div></div>
+        <p className="sub">{tr("Untuk tabel Anggota dan ekspor Excel/CSV. Nomor dari pendaftaran dan perubahan baru tersimpan otomatis; nomor lama diambil sekali dari workbook DATABASE PUSAT.", "For the Members table and the Excel/CSV export. Numbers from new registrations and changes are kept automatically; older numbers are read once from the DATABASE PUSAT workbook.")}</p></div></div>
       <div className="panel-b">
         <label className="btn ghost" style={{ justifySelf: "start" }}>
           {busy ? <span className="spinner" style={{ width: 14, height: 14 }} /> : <Icon name="upload" size="s" />}{tr("Pilih workbook (.xlsx)", "Choose workbook (.xlsx)")}
